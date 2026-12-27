@@ -1,2 +1,2 @@
-# game-pahlawan-277
+# EPICREST
 Game dibuat dengan AI Screen Assistant

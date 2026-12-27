@@ -1,4 +1,4 @@
-// Pengaturan game. Ubah file ini untuk mengganti cerita, musuh, tema, dan misi. Jangan ubah niko-rpg.js.
+// Pengaturan game EPICREST. Ubah file ini untuk mengganti cerita, musuh, tema, dan misi. Jangan ubah niko-rpg.js.
 window.GAME_CONFIG = {
   judul: 'Pahlawan Hutan Sejati',
   deskripsi: 'Jelajahi hutan mistis, kalahkan monster kegelapan, dan jadilah pahlawan sejati penyelamat negeri.',
