@@ -1,4 +1,4 @@
-// Naga rank SS: model blok 4 elemen (api, bumi, air, petir) dan gerakannya, diambil dari rancangan "Epicrest - 4 Elemental Dragons".
+// Naga rank SS: model blok 4 elemen (api, bumi, air, petir) dan gerakannya, diambil dari rancangan "EPICREST - 4 Elemental Dragons".
 (function () {
 'use strict';
 const hash3 = (x, y, z) => {
