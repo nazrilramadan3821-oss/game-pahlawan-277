@@ -6489,7 +6489,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
   }
 
   function isiSarang(g, si, bm) {
-    if (tamu() || waktu < (sarangPulih[si.key] || -1e9) + 180) return;
+    if (tamu() || waktu < (sarangPulih[si.key] || -1e9) + 60) return;
     var daftar = g.userData.musuh, i, a, r, e;
     if (si.jenis === 'sarang') {
       for (i = 0; i < si.n; i++) { a = i / si.n * 6.283 + rnd(0, 0.5); r = rnd(3.5, 6.5); e = lahirkan(monSarang(si, bm), si.x + Math.cos(a) * r, si.z + Math.sin(a) * r, false, false, { sarang: si }); daftar.push(e); }
@@ -10702,7 +10702,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     } else if (!musuh.some(function (q) { return q !== e && !q.mati && q.sarang && q.sarang.key === sk.key; })) sarangPulih[sk.key] = waktu;
   }
   // monster harus selalu ada: diisi lagi berkala (juga saat melawan bos), sarang kosong terisi lagi, tahap tidak macet
-  var tungguTahap = 0, jedaLahir = 0, jedaSarang = 0, JEDA_ISI = 45, waktuIsi = 0;
+  var tungguTahap = 0, jedaLahir = 0, jedaSarang = 0, JEDA_ISI = 15, waktuIsi = 0;
   function jagaMusuh(dt) {
     if (tungguTahap > 0) { tungguTahap -= dt; if (tungguTahap <= 0) { if (TAHAP_MAKS > 0 && tahap >= TAHAP_MAKS) akhir(true); else tahapBerikut(); } }
     if (dg || tamu()) return;
@@ -11633,14 +11633,14 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     $('lapisan').parentNode.appendChild(l);
   }
   setInterval(cekHadiah, 3000);
-  // ---------- papan peringkat gabungan 3 server ----------
+  // ---------- papan peringkat server utama ----------
   function papanPeringkat() {
     var l = dom('div', ''); l.id = 'layar-papan'; l.style.cssText = 'position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(8,6,24,.98);color:#fff;overflow-y:auto;padding:12px;pointer-events:auto;touch-action:pan-y';
     var x = dom('button', 'btn'); x.textContent = '✖ TUTUP'; x.onclick = function () { l.remove(); }; l.appendChild(x);
     var isi = dom('div', ''); isi.style.cssText = 'white-space:pre-line;text-align:center;line-height:1.6'; isi.textContent = '⏳ Memuat papan peringkat...'; l.appendChild(isi); document.body.appendChild(l);
     fetch(SERVER_WS.replace(/^ws/, 'http') + '/api/papan').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
       function daftar(a) { return a.length ? a.map(function (q, i) { return (['🥇', '🥈', '🥉'][i] || (i + 1) + '.') + ' ' + q.nama + ' — bos ' + q.bos + ', raid ' + q.raid; }).join('\n') : 'Belum ada.'; }
-      isi.textContent = '🏆 PEMAIN (gabungan 3 server)\n' + daftar(d.pemain) + '\n\n🛡 GUILD\n' + daftar(d.guild);
+      isi.textContent = '🏆 PEMAIN (Dunia Niko)\n' + daftar(d.pemain) + '\n\n🛡 GUILD\n' + daftar(d.guild);
     }).catch(function () { isi.textContent = 'Papan peringkat tidak bisa dimuat. Cek internet.'; });
   }
   function gacaTelur() {   // ramuan atau telur; telur yang sudah dimiliki: separuh koin dikembalikan
@@ -13044,7 +13044,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     ['keydown', 'keyup', 'keypress'].forEach(function (e) { inp.addEventListener(e, function (ev) { ev.stopPropagation(); if (e === 'keydown' && ev.key === 'Enter') kirimChat(inp); }); });
     var kb = dom('button', ''); kb.textContent = 'Kirim'; kb.style.cssText = 'border:0;border-radius:8px;padding:4px 9px;background:#22c55e;color:#fff;font-size:13px'; kb.addEventListener('click', function (ev) { ev.stopPropagation(); kirimChat(inp); });
     baris.appendChild(inp); baris.appendChild(kb); w.appendChild(baris); $('lapisan').appendChild(w);
-    return function () { var buka = baris.style.display === 'none'; baris.style.display = buka ? 'flex' : 'none'; if (buka) inp.focus(); else inp.blur(); };
+    return function () { var buka = baris.style.display === 'none'; baris.style.display = buka ? 'flex' : 'none'; if (buka) inp.focus(); else inp.blur(); return buka; };
   }
   var BUKAN_DUNIA = /^(kar|rek|mulai)$/;
   function siar(o) { if (mabar && mabar.dunia && BUKAN_DUNIA.test(o.t)) return; if (mabar && mabar.ws && mabar.ws.readyState === 1) { try { mabar.ws.send(JSON.stringify(o)); } catch (e) { } } }
@@ -13347,7 +13347,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
       if (!e) { if (!mabar.minta[a[0]] || waktu - mabar.minta[a[0]] > 2) { mabar.minta[a[0]] = waktu; kirimKe(mabar.hostId, { t: 'minta', id: a[0] }); } return; }
       if (e.mati) return;
       if (mabar.dunia && !bisaTerbang(e.t) && (!bebas(a[1], a[2], 0.3) || !daratKah(a[1], a[2], 0)) && waktu - (e.tTembok || -9) > 1 && jarak(P.x, P.z, a[1], a[2]) < 45 && bebas(e.tx, e.tz, 0.3) && daratKah(e.tx, e.tz, 0)) { e.tTembok = waktu; kirimKe(0, { t: 'tembok', id: a[0], x: r1(e.tx), z: r1(e.tz) }); return; }
-      e.tx = a[1]; e.tz = a[2]; e.th = a[3]; e.keadaan = KEAD[a[4]] || 'patroli'; e.aksi = JURUS_ANIM[a[7]] || GAYA[a[7]] ? a[7] : ''; e.hp = a[5]; e.fl = a[6]; e.terakhir = waktu;
+      var mdx = a[1] - e.tx, mdz = a[2] - e.tz; e.tx = a[1]; e.tz = a[2]; e.th = mabar.dunia ? a[3] + Math.PI : a[3]; e.keadaan = KEAD[a[4]] || 'patroli'; if (e.keadaan !== 'bidik' && e.keadaan !== 'mati' && mdx * mdx + mdz * mdz > 0.04) e.th = Math.atan2(-mdx, -mdz);   // hadap = arah jalan (anti jalan mundur) e.aksi = JURUS_ANIM[a[7]] || GAYA[a[7]] ? a[7] : ''; e.hp = a[5]; e.fl = a[6]; e.terakhir = waktu;
     });
   }
   function mabarSnapshot() {
@@ -13405,8 +13405,10 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     var svHewan = muatProgres(); P.naga = muatNaga(svHewan ? svHewan.naga : sv && sv.naga); kunciTombolNaga = '';   // hewan dari kandang sendiri ikut ke mabar
     var hud = dom('div', 'mabar-info'); hud.id = 'mabar-info'; hud.style.cssText = 'position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:12px;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:10px;pointer-events:none;z-index:5'; $('lapisan').appendChild(hud);
     var em = dom('div', 'mabar-info'); em.id = 'mabar-emo'; em.style.cssText = 'position:absolute;top:66px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:6;pointer-events:auto'; $('lapisan').appendChild(em);
-    EMOTE.forEach(function (x) { var b = dom('button', ''); b.textContent = x; b.style.cssText = 'font-size:18px;border:0;border-radius:10px;background:rgba(0,0,0,.45);padding:2px 7px'; b.addEventListener('click', function (ev) { ev.stopPropagation(); sfx('klik'); siar({ t: 'emo', e: x }); angkaDamage(P.x, 3.8, P.z, x, 'kritis'); }); em.appendChild(b); });
-    var tglChat = buatChat(), bc = dom('button', ''); bc.id = 'mabar-btn-chat'; bc.textContent = '💬'; bc.style.cssText = 'font-size:18px;border:0;border-radius:10px;background:rgba(0,0,0,.45);padding:2px 7px'; bc.addEventListener('click', function (ev) { ev.stopPropagation(); sfx('klik'); tglChat(); }); em.appendChild(bc);
+    // emote cepat tersembunyi di balik tombol 💬 supaya layar tidak penuh
+    var deret = dom('div', ''); deret.id = 'mabar-deret'; deret.style.cssText = 'position:absolute;top:36px;left:50%;transform:translateX(-50%);display:none;gap:6px'; em.appendChild(deret);
+    EMOTE.forEach(function (x) { var b = dom('button', ''); b.textContent = x; b.style.cssText = 'font-size:18px;border:0;border-radius:10px;background:rgba(0,0,0,.45);padding:2px 7px'; b.addEventListener('click', function (ev) { ev.stopPropagation(); sfx('klik'); siar({ t: 'emo', e: x }); angkaDamage(P.x, 3.8, P.z, x, 'kritis'); tglChat(); deret.style.display = 'none'; }); deret.appendChild(b); });
+    var tglChat = buatChat(), bc = dom('button', ''); bc.id = 'mabar-btn-chat'; bc.textContent = '💬'; bc.style.cssText = 'font-size:18px;border:0;border-radius:10px;background:rgba(0,0,0,.45);padding:2px 7px'; bc.addEventListener('click', function (ev) { ev.stopPropagation(); sfx('klik'); deret.style.display = tglChat() ? 'flex' : 'none'; }); em.appendChild(bc);
     var bkl = dom('button', ''); bkl.id = 'mabar-btn-kol'; bkl.textContent = '⚔'; bkl.title = 'Kolosium'; bkl.style.cssText = 'font-size:18px;border:0;border-radius:10px;background:rgba(0,0,0,.45);padding:2px 7px'; bkl.addEventListener('click', function (ev) { ev.stopPropagation(); sfx('klik'); kolPanel(); }); em.appendChild(bkl);
     var btk = dom('button', ''); btk.id = 'mabar-btn-tkr'; btk.textContent = '🤝'; btk.title = 'Tukar barang'; btk.style.cssText = bkl.style.cssText; btk.addEventListener('click', function (ev) { ev.stopPropagation(); sfx('klik'); tkrPanel(); }); em.appendChild(btk);
     var bgd = dom('button', ''); bgd.id = 'mabar-btn-guild'; bgd.textContent = '🛡'; bgd.title = 'Guild'; bgd.style.cssText = bkl.style.cssText; bgd.addEventListener('click', function (ev) { ev.stopPropagation(); sfx('klik'); guildPanel(); }); if (mabar.dunia) em.appendChild(bgd);
@@ -13520,7 +13522,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     k.tb('✖ Tolak', guildTutup, 'background:#475569');
   }
   // ----- server utama: selalu buka; monster dihitung satu HP pemain (otomatis berganti), sama untuk semua -----
-  var SERVER_UTAMA = ['🌋 Server Naga', '❄ Server Fenrir', '⚡ Server Phoenix'], MAKS_CHANNEL = SERVER_UTAMA.length, SEED_DUNIA = 20261229;
+  var SERVER_UTAMA = ['🌍 Dunia Niko'], MAKS_CHANNEL = SERVER_UTAMA.length, SEED_DUNIA = 20261229;
   // server meminta rupa dan angka satu monster: dibuat sebentar di HP ini, dikirim, lalu dibuang (server yang menghidupkannya)
   // jurus bos server: dijalankan di tiap HP, jadi efek dan lukanya sama seperti main sendiri
   function jurusHantu(d) {
@@ -13769,6 +13771,17 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     $('lapisan').appendChild(p);
   }
   (function () { var b = document.createElement('div'); b.className = 'ikon'; b.id = 'btn-emote'; b.textContent = '🎭'; b.style.pointerEvents = 'auto'; $('atas-kanan').appendChild(b); pasangTombol('btn-emote', panelEmote); })();
+  // ---------- menu ☰: status, buku, suara, dan kandang dikumpulkan; tas, emote, dan jeda tetap di luar ----------
+  (function () {
+    var induk = $('atas-kanan'), menu = dom('div', ''), b = dom('div', 'ikon'); menu.id = 'menu-atas'; b.id = 'btn-menu'; b.textContent = '☰'; b.title = 'Menu'; b.style.pointerEvents = 'auto';
+    menu.style.cssText = 'position:absolute;right:0;top:46px;display:none;gap:8px;padding:6px;border-radius:24px;background:rgba(0,0,0,.45);pointer-events:auto';
+    ['btn-status', 'btn-buku', 'btn-suara', 'btn-telur'].forEach(function (id) { if ($(id)) menu.appendChild($(id)); });
+    induk.insertBefore(b, induk.firstChild); induk.appendChild(menu);
+    function tutup() { menu.style.display = 'none'; }
+    pasangTombol('btn-menu', function () { menu.style.display = menu.style.display === 'none' ? 'flex' : 'none'; });
+    menu.addEventListener('click', function (ev) { if (ev.target.id !== 'btn-suara') setTimeout(tutup, 0); });
+    menu.addEventListener('pointerdown', function (ev) { if (ev.target.id === 'btn-telur') setTimeout(tutup, 0); });   // tombol telur tidak mengirim 'click' saat disentuh
+  })();
 
   // ---------- tukar barang antar pemain (mabar): barang di tas, telur, dan koin ----------
   // Pengajak yang memutuskan sah atau tidak, supaya barang tidak bisa dobel kalau dua pesan bersilangan.
@@ -15371,7 +15384,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
   function modeLari() {
     var bm = petaKunci || DASAR_PETA, t = temaBiom(bm), LAJUR = [-2.4, 0, 2.4], PETAK = 2;
     petaAktif = bm; pasangTema(); scene.background = warnaLangit(bm).clone(); scene.fog.color.copy(warnaKabut(bm)); scene.fog.near = 35; scene.fog.far = 95;
-    ['hud', 'joy-petunjuk', 'joy', 'btn-serang', 'btn-lompat', 'btn-hindar', 'btn-atas', 'btn-bawah', 'btn-skill', 'btn-sk0', 'btn-sk1', 'btn-sk2', 'btn-sk3', 'btn-sk4', 'btn-ramuan', 'btn-ramuan2', 'btn-ramuan3', 'bidik', 'btn-tas', 'btn-status', 'bar-bawah', 'btn-jeda'].forEach(function (id) { if ($(id)) $(id).style.display = 'none'; });
+    ['hud', 'joy-petunjuk', 'joy', 'btn-serang', 'btn-lompat', 'btn-hindar', 'btn-atas', 'btn-bawah', 'btn-skill', 'btn-sk0', 'btn-sk1', 'btn-sk2', 'btn-sk3', 'btn-sk4', 'btn-ramuan', 'btn-ramuan2', 'btn-ramuan3', 'bidik', 'btn-tas', 'btn-status', 'btn-menu', 'menu-atas', 'bar-bawah', 'btn-jeda'].forEach(function (id) { if ($(id)) $(id).style.display = 'none'; });
     var info = dom('div'); info.style.cssText = 'position:absolute;left:12px;top:12px;font-weight:700;text-shadow:0 1px 3px #000;pointer-events:none;line-height:1.5'; kotak.appendChild(info);
     var pesanEl = dom('div'); pesanEl.style.cssText = 'position:absolute;left:0;right:0;top:22%;text-align:center;font-size:18px;font-weight:800;color:#ffd166;text-shadow:0 2px 4px #000;pointer-events:none'; kotak.appendChild(pesanEl);
     var akar = new THREE.Group(); scene.add(akar);
