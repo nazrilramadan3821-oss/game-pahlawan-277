@@ -5148,8 +5148,64 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     }
     return { akar: root, gerak: gerak };
   }
+  // ---------- hewan laut: Sea Serpent dan Demon Shark (bentuk dari kiriman pemain; kepala di -Z) ----------
+  function kitLaut() {
+    var bh = {};
+    function M(w, sinar) { var k = w + (sinar ? 's' : ''); return bh[k] || (bh[k] = bahanVox(sinar ? { color: w, emissive: w, emissiveIntensity: 1.6 } : { color: w })); }
+    function T(induk, x, y, z) { var g = new THREE.Group(); g.position.set(x, y, z); induk.add(g); return g; }
+    function B(g, w, h, d, x, y, z, wr, sinar) { var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(wr, sinar)); m.position.set(x, y, z); g.add(m); return m; }
+    return { T: T, B: B };
+  }
+  function modelUlarLaut() {
+    var K = kitLaut(), T = K.T, B = K.B, root = new THREE.Group(), A = 0x0f4a6b, G = 0x082a3b, P_ = 0xb8ae85, S = 0x2e80a0, E = 0xf05a20, Q = 0xf0e8cc, H = 0xd8b866, i, x, z, r, n;
+    var head = T(root, 0, 0, -4.5);
+    B(head, 0.9, 0.7, 1.4, 0, 0, 0, A); B(head, 0.7, 0.35, 0.55, 0, 0.15, -0.55, A);
+    [-1, 1].forEach(function (k) { B(head, 0.25, 0.2, 0.55, k * 0.35, 0.45, -0.1, G); B(head, 0.15, 0.3, 0.35, k * 0.35, 0.6, 0.2, H); B(head, 0.12, 0.25, 0.25, k * 0.42, 0.85, 0.35, H); B(head, 0.22, 0.22, 0.22, k * 0.42, 0.28, -0.35, 0xffdd20, true); });
+    for (i = 0; i < 6; i++) B(head, 0.08, 0.22, 0.08, (i % 2 ? 1 : -1) * (0.25 + (i >> 1) * 0.05), -0.4, -0.65 + (i >> 1) * 0.15, Q);
+    var jaw = T(head, 0, -0.45, 0.5); B(jaw, 0.75, 0.25, 1.3, 0, 0, -0.35, P_); B(jaw, 0.55, 0.18, 0.4, 0, 0, -1.0, P_);
+    for (i = 0; i < 6; i++) B(jaw, 0.08, 0.18, 0.08, (i % 2 ? 1 : -1) * 0.25, 0.15, -0.55 + (i >> 1) * 0.15, Q);
+    var ruas = [], ekor = [], cur = head, lebar = [0.55, 0.62, 0.65, 0.75, 0.8, 0.85, 0.8, 0.7, 0.6, 0.55, 0.45, 0.35, 0.25, 0.15];
+    for (n = 0; n < 14; n++) {
+      cur = T(cur, 0, 0, n === 0 ? 1.2 : n < 9 ? 1.02 : 0.95); r = lebar[n]; ruas.push(cur);
+      B(cur, r, r * 0.85, 1.05, 0, 0, 0, A); if (n < 9) B(cur, r * 0.85, r * 0.4, 0.98, 0, -r * 0.5, 0, P_);
+      if (n > 1 && n % 2 === 0) B(cur, 0.08, 0.4, 0.7, 0, r * 0.5 + 0.2, 0, S);
+      if (n >= 2 && n < 9 && n % 3 === 0) { B(cur, 0.05, 0.15, 0.6, -r * 0.52, 0, 0, E, true); B(cur, 0.05, 0.15, 0.6, r * 0.52, 0, 0, E, true); }
+      if (n === 13) B(cur, 0.06, 0.9, 0.8, 0, 0, 0.4, S);
+    }
+    var sirip = [-1, 1].map(function (k) { var f = T(ruas[0], k * 0.4, -0.2, 0.5); for (var j = 0; j < 3; j++) B(f, 0.7 - j * 0.15, 0.08, 0.15, k * (0.5 + j * 0.15), 0, 0.15 + j * 0.1, S).rotation.z = -k * (0.3 - j * 0.15); return f; });
+    function gerak(t, o) {
+      var an = o && o.ancang || 0, pk = o && o.pukul || 0, amp = o && o.jalan > 0.3 ? 1.6 : 1, i;
+      for (i = 0; i < ruas.length; i++) ruas[i].rotation.y = Math.sin(t * 3 - i * 0.42) * (i > 8 ? 0.17 : 0.09) * amp;
+      ruas[0].rotation.x = -0.25 * an + 0.25 * pk; ruas[1].rotation.x = ruas[0].rotation.x * 0.7;
+      head.rotation.y = -Math.sin(t * 3 - 0.4) * 0.1; head.rotation.x = -0.35 * an + 0.3 * pk + Math.sin(t * 1.4) * 0.05;
+      jaw.rotation.x = -(0.05 + 0.6 * an + 0.5 * pk);
+      sirip.forEach(function (f, j) { f.rotation.x = Math.sin(t * 4) * 0.2; f.rotation.z = Math.sin(t * 4) * (j ? -0.2 : 0.2); });
+    }
+    padatkan(root, 'ularLaut'); return { akar: root, gerak: gerak };
+  }
+  function modelHiu() {
+    var K = kitLaut(), T = K.T, B = K.B, root = new THREE.Group(), A = 0x5a6a7a, G = 0x2a3a4a, P_ = 0xd8d8d0, S = 0x3a4a5a, Q = 0xffffff, i, x, z;
+    var head = T(root, 0, 1.5, -3.5);
+    B(head, 1.6, 1.4, 1.8, 0, 0, 0, A); B(head, 1.2, 1.0, 0.8, 0, 0, -1.2, A); B(head, 0.9, 0.5, 0.4, 0, 0.2, -1.7, G);
+    [-1, 1].forEach(function (k) { B(head, 0.35, 0.35, 0.35, k * 0.75, 0.25, -0.6, 0xff6020, true); });
+    var jaw = T(head, 0, -0.85, 0.3); B(jaw, 1.2, 0.4, 1.6, 0, 0, -0.5, P_);
+    for (i = 0; i < 8; i++) { x = (i % 2 ? 1 : -1) * (0.3 + (i >> 1) * 0.08); B(head, 0.1, 0.28, 0.1, x, -0.78, -1.45 + (i >> 1) * 0.2, Q); B(jaw, 0.1, 0.28, 0.1, x, 0.3, -1.25 + (i >> 1) * 0.2, Q); }
+    var data = [[1.5, 1.9, 1.5, 1.8], [1.5, 1.7, 1.4, 1.6], [1.4, 1.4, 1.2, 1.4], [1.2, 1.1, 1.0, 1.2], [1.0, 0.85, 0.8, 0.9], [0.85, 0.65, 0.6, 0.8], [0.75, 0.5, 0.45, 0.7], [0.65, 0.35, 0.35, 0.6]], ruas = [], cur = head;
+    data.forEach(function (d, n) { cur = T(cur, 0, 0, d[0]); ruas.push(cur); B(cur, d[1], d[2], d[3], 0, 0, 0, A); if (n < 5) B(cur, d[1] * 0.78, d[2] * 0.42, d[3] * 0.94, 0, -d[2] * 0.6, 0, P_); });
+    var tip = T(ruas[7], 0, 0, 0.5); B(tip, 0.1, 1.2, 0.6, 0, 0.2, 0.3, S); B(tip, 0.1, 0.7, 0.4, 0, -0.4, 0.3, S);
+    var dorsal = T(ruas[0], 0, 0.85, 0.2); B(dorsal, 0.1, 1.4, 1.2, 0, 0.6, 0, S); B(dorsal, 0.1, 0.9, 0.8, 0, 1.4, 0.3, S);
+    var sirip = [-1, 1].map(function (k) { var f = T(ruas[0], k * 0.9, -0.3, 0); B(f, 1.2, 0.1, 0.9, k * 0.7, -0.2, 0.2, S).rotation.z = -k * 0.3; return f; });
+    function gerak(t, o) {
+      var an = o && o.ancang || 0, pk = o && o.pukul || 0, amp = o && o.jalan > 0.3 ? 1.6 : 1, i;
+      for (i = 0; i < ruas.length; i++) ruas[i].rotation.y = Math.sin(t * 3.5 - i * 0.45) * (i > 3 ? 0.17 : 0.07) * amp;
+      head.rotation.y = -Math.sin(t * 3.5) * 0.08; head.rotation.x = -0.3 * an + 0.25 * pk;
+      jaw.rotation.x = -(0.08 + 0.55 * an + 0.45 * pk);
+      sirip.forEach(function (f, j) { f.rotation.z = Math.sin(t * 5) * (j ? -0.14 : 0.14); }); dorsal.rotation.z = Math.sin(t * 3.5) * 0.04;
+    }
+    padatkan(root, 'hiu'); return { akar: root, gerak: gerak };
+  }
   function buatBosVox(jenisV, uk) {
-    var BLOK = { lizard: [modelLizard, 2.2], dullahan: [modelDullahan, 3.0], phoenix: [modelPhoenix, 2.6], leviathan: [modelLeviathan, 2.3], kraken: [modelKraken, 2.6] }[jenisV];
+    var BLOK = { lizard: [modelLizard, 2.2], dullahan: [modelDullahan, 3.0], phoenix: [modelPhoenix, 2.6], leviathan: [modelLeviathan, 2.3], kraken: [modelKraken, 2.6], ularLaut: [modelUlarLaut, 0.95], hiu: [modelHiu, 1.8] }[jenisV];
     var LG = { demonlord: 3.4, divine: 3.6, angel: 2.7, soldier: 2.4 }[jenisV];
     var model = LG ? modelLangit(jenisV) : BLOK ? BLOK[0]() : jenisV === 'hidra' ? voxHydra() : jenisV === 'cerberus' ? voxCerberus() : jenisV === 'griffin' ? voxGriffin() : jenisV === 'fenrir' ? voxFenrir() : jenisV === 'kelelawar' ? voxKelelawar() : jenisV === 'serigala' ? voxSerigala() : voxNaga(PAL_NAGA[jenisV]);
     var tinggi = LG ? LG : BLOK ? BLOK[1] : PAL_NAGA[jenisV] ? 3 : 2.5, kotak = new THREE.Box3(), mt = new THREE.Matrix4(), v = new THREE.Vector3(), i;
@@ -5157,7 +5213,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     model.gerak(0); model.akar.updateMatrixWorld(true);
     model.akar.traverse(function (o) { if (BLOK && o.isMesh) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); kotak.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); return; } if (!o.isInstancedMesh) return; for (i = 0; i < o.count; i++) { o.getMatrixAt(i, mt); v.setFromMatrixPosition(mt).applyMatrix4(o.matrixWorld); kotak.expandByPoint(v); } });
     var s = tinggi / Math.max(1, kotak.max.y - kotak.min.y), isi = new THREE.Group(), g = new THREE.Group(), b = new THREE.Group();
-    isi.add(model.akar); isi.scale.setScalar(s); isi.position.y = -kotak.min.y * s; b.add(isi); g.add(b);
+    isi.add(model.akar); isi.scale.setScalar(s); isi.position.y = -kotak.min.y * s - (jenisV === 'ularLaut' || jenisV === 'hiu' ? tinggi * 0.18 : 0); b.add(isi); g.add(b);   // hewan laut sebagian terendam
     return bungkus(g, b, uk, { khusus: model.gerak, mulut: model.mulut, tinggi: tinggi, topY: tinggi, bay: 1.8 });
   }
 
@@ -5288,7 +5344,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
   var dunia = new THREE.Group(); scene.add(dunia); var dg = null, kol = null;
   var camera = new THREE.PerspectiveCamera(60, 1, 0.1, 150);
   // r = ketajaman, awan = jumlah gumpalan, jauh = jarak pandang; Bagus juga punya bayangan asli, rumput, dan bunga
-  var GRAFIK = { hemat: { ikon: '🔋', nama: 'Hemat', r: 1, awan: 0, jauh: 0.75 }, normal: { ikon: '⚖', nama: 'Normal', r: 2.6, awan: 14, jauh: 1.15, bayang: true, rumput: true, petak: 16, peta: 1024 }, bagus: { ikon: '✨', nama: 'Bagus', r: 4, lebih: 1.35, awan: 22, jauh: 1.3, bayang: true, rumput: true, petak: 26, peta: 2048, tebal: 2, butir: 2 }, ultra: { ikon: '💎', nama: 'Ultra HD', r: 4, lebih: 1.6, awan: 22, jauh: 1.55, bayang: true, rumput: true, petak: 34, peta: 4096, ultra: true, tebal: 3.2, butir: 3 } }, grafik = 'normal';
+  var GRAFIK = { hemat: { ikon: '🔋', nama: 'Hemat', r: 1, awan: 0, jauh: 0.75 }, normal: { ikon: '⚖', nama: 'Normal', r: 2.6, awan: 14, jauh: 1.15, bayang: true, rumput: true, petak: 16, peta: 1024 }, bagus: { ikon: '✨', nama: 'Bagus', r: 4, lebih: 1.35, awan: 22, jauh: 1.3, bayang: true, rumput: true, petak: 26, peta: 2048, tebal: 2, butir: 2 }, ultra: { ikon: '💎', nama: 'Ultra HD', r: 5, lebih: 2, awan: 22, jauh: 1.8, bayang: true, rumput: true, petak: 40, peta: 4096, ultra: true, tebal: 3.2, butir: 3 } }, grafik = 'normal';
   // ketebalan efek jurus (pemain dan monster) mengikuti grafik; Hemat dan Normal tetap seperti semula
   function tebalFx() { return GRAFIK[grafik].tebal || 1; }
   function butirFx() { return GRAFIK[grafik].butir || 1; }
@@ -5305,7 +5361,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
   var setel = { peka: 'normal', tombol: 'normal', pandang: 'normal', jarak: 'normal', balik: 'tidak' };
   try { var ss = JSON.parse(localStorage.getItem('niko-rpg-setel')) || {}; [['peka', PEKA], ['tombol', TOMBOL], ['pandang', PANDANG], ['jarak', JARAKK], ['balik', YATIDAK]].forEach(function (a) { if (Object.prototype.hasOwnProperty.call(a[1], ss[a[0]])) setel[a[0]] = ss[a[0]]; }); } catch (e) { }
   // Bagus merender di atas resolusi layar (lebih: 1.35x) supaya tepi balok halus
-  function tajamGrafik() { var G = GRAFIK[grafik]; return Math.min((window.devicePixelRatio || 1) * (G.lebih || 1), G.r); }
+  function tajamGrafik() { var G = GRAFIK[grafik], r = Math.min((window.devicePixelRatio || 1) * (G.lebih || 1), G.r); if (G.ultra) r = Math.min(r, Math.max(1, Math.sqrt(3.4e6 / Math.max(1, window.innerWidth * window.innerHeight)))); return r; }   // Ultra: batas 3,4 juta piksel supaya efek sinematik tetap lancar
   function pasangGrafik() { renderer.setPixelRatio(tajamGrafik() * skalaDin); if (typeof ukur === 'function') ukur(); }
   renderer.setPixelRatio(tajamGrafik());
   kotak.insertBefore(renderer.domElement, kotak.firstChild);
@@ -5378,7 +5434,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     var h = tinggiDaratan(x, z), sd = sdPulau(x, z);
     if (sd >= 60) return h;
     if (sd > 0) return SL + (h - SL) * halus(0, 60, sd);   // pantai landai naik dari permukaan laut
-    return SL - 0.5 - halus(0, 140, -sd) * 9;   // dasar laut menurun
+    return SL - (0.15 + halus(0, 30, -sd) * 0.8 + halus(25, 90, -sd) * 3.5 + halus(80, 260, -sd) * 10);   // dangkal di pinggir, makin ke tengah makin dalam
   }
   function tinggiDaratan(x, z) {
     var d = Math.hypot(x, z), f = halus(150, 230, d); if (f <= 0) return 0;
@@ -5387,8 +5443,8 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     return (bukit + mask * (3 + 10 * r)) * f;
   }
   // ---------- danau: tempat tinggal Raja Kraken atau Leviathan (satu danau hanya satu penghuni) ----------
-  // ----- lahan khusus dekat kota: kolam pancing dan tanah rumah (aman dari monster) -----
-  var KOLAM = { x: -48, z: 48, r: 9, h: 0, bos: null, kolam: true }, LAHAN = { x: 0, z: 0, r: 11, h: 0, ada: false };   // tanah rumah: ditandai pemain sendiri di mana saja (atau tanah teman saat berkunjung)
+  // ----- dapur umum di kota dan tanah rumah (aman dari monster) -----
+  var DAPUR = { x: -48, z: 48 }, HARGA_KOMPOR = 3000, LAHAN = { x: 0, z: 0, r: 11, h: 0, ada: false };   // tanah rumah: ditandai pemain sendiri di mana saja (atau tanah teman saat berkunjung)
   var LAHAN_AREA = { x0: 0, x1: 0, z0: 0, z1: 0 };   // seluruh lahan yang bisa diperluas (6x6 petak 10 m)
   function tanahLuarKota(t) { return t.x - 14 < 100 && t.x + 58 > -100 && t.z - 14 < 100 && t.z + 58 > -100 ? { x: 130, z: 20, h: 0 } : t; }
   function setAreaLahan() { LAHAN_AREA.x0 = LAHAN.x - 10; LAHAN_AREA.x1 = LAHAN.x + 50; LAHAN_AREA.z0 = LAHAN.z - 10; LAHAN_AREA.z1 = LAHAN.z + 50; }
@@ -5400,9 +5456,8 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     try { if (P && grpKota) { var k; for (k in chunks) buangChunk(chunks[k]); chunks = {}; cx0 = cz0 = null; perbaruiDunia(true); } } catch (e) { }
   }
   function jarakLahan(x, z) { if (!LAHAN.ada) return 1e9; return Math.hypot(Math.max(LAHAN_AREA.x0 - x, 0, x - LAHAN_AREA.x1), Math.max(LAHAN_AREA.z0 - z, 0, z - LAHAN_AREA.z1)); }
-  function dekatLahan(x, z, lebih) { return !dg && (Math.hypot(x - KOLAM.x, z - KOLAM.z) < KOLAM.r + lebih || jarakLahan(x, z) < lebih + 1); }
+  function dekatLahan(x, z, lebih) { return !dg && jarakLahan(x, z) < lebih + 1; }
   function tinggiLahan(x, z, h) {
-    var dk = Math.hypot(x - KOLAM.x, z - KOLAM.z); if (dk < KOLAM.r + 14) h = h * halus(KOLAM.r + 3, KOLAM.r + 14, dk);
     var dl = jarakLahan(x, z); if (dl < 17) h = LAHAN.h + (h - LAHAN.h) * halus(3, 17, dl);
     return h;
   }
@@ -5650,7 +5705,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
   }
   // ---------- pohon voxel raksasa (bentuk dipanggang dari demo "7 Pohon Voxel Raksasa") ----------
   var POHON_DATA = {"sakura":{"p":[[3021328,0],[4860957,0],[6043684,0],[7029290,0],[3809814,0],[15292052,1],[16759001,1],[16214694,1],[16765160,1],[16751816,1],[16744118,1]],"d":"fwCAAH8AfwF/AIECgAB/A4AAgAGAAIEBgQB/AIEAgAKBAIEBfwGABH8BfwCAAX8EgAGABIABgQCBAYAEgQGBA38BgQCBAX8EfwKAA4ACfwCAAoAEgAKBBIECfwKBAoADgQKBBIICgAB/A4AAgAN/A4ADgAGAA4ECgQN/BIEDgACBA4EDggOABH8EgASABH8DgASAAIAEgQGBBH8AgQSAAoEEgQKCBIADgAWABIAFgQOABX8CgQV/AIEFgAKBBYEAgAaABIAGfwGABoECgQZ/AIEGgAKBBoEAfwaABH8HgAKAB38BgAeAAoAHgQKBB4ABfwiAAYAIfwCACIAEgAiBAIEIgAJ/CH8EfwiBAX8JgAJ/CX8AfwmBAoAJfwKACYAEgAmBAX8KgAJ/Cn8BfwqBBIAKfwGACoAEgAqBAIEKgAB/C4ABgAuAAoALfwKAC4EAgQuAAn8MgAGADIABgAx/BIAMgQSBDIABgA2ABIAOgACADoEDggGAAYIAgAODAIAAgQGCAYEAggGCAIIAggCDA4MAgwKAAYICgACCBIAAgwR/AYIBfwCCBH4AggR+AIMEfgGAAX4AgAN9AIADfgF/AX4AfwB9AH4EgAF+A38AfgOBAX4AgAB+BIEAfgGBAH0BggF/AoIAfwCDAH4AfgqAAH4KgQJ+C4AAfQuAA34LgQR9C4ECfAuBA3wLgAR8DIEDfAyAA30MgQN7DIEBfAyCAHsMggJ6DYEEew2BBHsNggB6DYIBfQyCBH0NggJ8DYIBfA2DAXwOgwF7DoMEgQp/AIIKfwGCCoAAgQt/A4ILfwOCC4ACgwuAAIMLfwSEC38Cgwx/AoQMfwOEDIAAhAx+AIUMfwGFDH4EhQ1/BIUNfgKGDX8Ahg1+BIUMgAOFDYAEhg2AA4cNgAKIDn8CgAyCAYEMgQOBDIIDgA2CAYANgQOBDYIDgA2DA4ENgwOBDYQAgA6DBIEOgwOBDoQBgA6EAoEOhQOBD4UEgg6EA4IPhQGDD4UEgxCGBH8LfwGAC34Cfwx/AIAMfgF/DH4Cfw1+AH8NfQKADX4AgA19AH4NfQN/DXwCfg18AX4OfAB/DnwEfw59AH4OewR+D3sBgA5+A4AOfQSAD30EgA98AIAQfAR/DYABfw1/AH4NgAB+DoABfg5/BH8OgAJ/Dn8Dfg9/BH4PgAR9D38Afg9+An0PfgF8EH4DexF+BH4QfwR+EX8EfhJ/A30SfwR9En4BgQ2ABIENgQCBDoACgQ6BAoIOgAKCDoEDgQ+BAYIPgASCD4ECgw+BA4MPgASDD4IBgxCBAIQQggSEEYIAhRGCA4MQggGFEYMAhhKDAocSgwB3DYEFdw2DBXcNggZ3DoEHdw6DB3gMgQh4DIIIeA2BB3gNgwd4DYIJeA2ACHgOgQV4DoIJeA6DB3gPgQh4D4IIeAyDBXgNhAd4DoAHeA6EBXgPgAZ4D4MGeQyCB3kMgwh5DIAFeQyBB3kNgAZ5DYMKeQ2EBXkOgAd5DoMJeQ6EBnkPgAZ5D4EJeQ+CCXkPgwd5DX8GeQ5/B3kPhAV6C4EGeguCBnoMgAV6DIEHegyCB3oMgwp6DIQIeg1/B3oNgAp6DYQKeg6EB3oOfwV6DoAHeg+AB3oPgwp6D4EHeg+CB3oNhQh7C4IFewyAB3sMgwl7DX8Hew2ACXsNhAd7Dn8Iew6ECHsOgAp7D4AHew+EBXsPgQl7D4IKew+DB3sNgwd8DIMKfA2ABXwNhAZ8DoAIfA6EBXwPgAV8D4EJfA+CCXwPgwd8DYEJfA6BB3wOggl9DYEGfQ2DBX0NgAd9DoEFfQ6CB30Ogwd9D4EIfQ+CBYMNfgWDDX8Igw5+B4MOfweEDX4FhA1/CIQNgAaEDX0HhA59CIQOfgeEDn8KhA6ABoQPfgaED38HhA18BoQPfQiFDH0HhQ19CYUNfAeFDYEIhQ58CIUOfQqFDoAJhQ6BBYUPfQiFD34KhQ9/CoUPgAaFDHwHhQ98CIULfgaFC38Ihgt+BoYLfwWGDH0Ihgx+CYYMfwmGDIAFhg18BYYNgQeGDnwGhg6BBYYOgAqGD30Hhg+ACoYPfgmGD38Hhgx8BoYOeweHC38Ihwx9BocMfgeHDH8KhwyACIcMfAeHDXwIhw2BCIcNewWHDnwHhw6BB4cOgAeHD30Jhw+AB4cPfgeHD38Hhwt+BocPfAeIDH0IiAx+BYgMfwmIDIAIiAx8B4gNfQeIDYAHiA2BBYgNfAeIDnwHiA6ACYgOgQWID3wFiA99B4gPgAqID34GiA9/B4gOfQqIDX8JiA5+CokMfgeJDH8GiQ1+BYkNgAiJDX0IiQ1/CokOfgmJDn8JiQ6ACIkPfgiJD38Ifg+FCH8PhAZ/D4YFfw+FBX8QhAZ/EIUGfxCGBn8OhAV/DoUFfw+HCH8RhAd/EYUGfxGGBYAOhQiADoYFgA+ECYAPhgeAD4MFgA+HB4AQgwiAEIQKgBCGCYAQhwmAEYQFgBGFCoARhgiADocGgBGDBoAPiAWBDoYFgQ6HB4EPgweBD4cIgQ+ICIEQiAeBEIMFgRCHBYERgweBEYQHgRGGCYERhwaBEYUKgQ2FBoIOhQmCDoYFgg6DCIIOhwiCD4MGgg+HBYIPiAeCEIMIghCIBYIQhwWCEYMHghGEB4IRhgmCEYcGghGFCYMOhAiDDoUFgw6DBoMOhgeDDocFgw+DCoMPhweDEIMIgxCHB4MRgweDEYQHgxGFCoMRhgeDEYcIgw+ECYMPhgmDEIQJgxCFCYQPhAWED4UFhA+GBoQQhQiEEIYGhBCEBnsPewV8D3sHfA96B3wPfAV8D30FfA57BnwOfAh8EHoGfBB7BXwQfAl8EH0FfQ56CH0Oewh9DnwHfQ59CX0PeQZ9D3oFfQ99CX0QegZ9EHsKfRB8CX0QfQd9DXsIfRB5Bn0Qfgd9EXsGfg17BX4OegZ+Dn0Jfg5+CH4PeQh+EHkHfhB6B34QfQp+EHsJfhB8B34Regh+EXsGfhF8B34Negh+DnkIfhB+B34RfQh/DXoIfw17B38OeQZ/DnoHfw5+B38PeQZ/D34JfxB5Bn8Qegp/EH0JfxB+B38RegV/EXsJfxF8BX8Oewl/EHsHfxB8CoANewWADXwHgA56BYAOewqADnwJgA96CoAPfgWAD3kGgBB6B4AQfQqAEHsKgBF7CIAPewqBD3oFgQ97BoEPfAeBD30FgRB7BoEQfAZ5EX0HeRF+BXkRfwd5En0FeRJ+BnkQfQh5En8FehB+CHoQfwh6EH0HehF8BXoRfQp6EX8KehGAB3oSfAZ6En0JehJ/CXoSgAZ6En4Heg9+CHoQfAh6EIAFehN+CHsPfQZ7D34Hew9/CHsQfAV7EH0FexB/CXsQgAZ7EXwIexGACnsSfAp7EoAKexJ9B3sSfwd7E34HexN/CHsTfQV8D34HfBB/B3wQgAd8EXwJfBGACXwSfAZ8EoAHfBJ9CnwSfwl8E34FfBN/BXwTfQZ9EH8FfRCABn0RfAp9EYAHfRJ8Bn0SgAd9En0KfRN+B30RfQl9EX8KfhF+CX4SfQh+En4HgxGBCIMRggWDEoEGgxKCBoMSgwaDEoQFgxOCCIMRgAeDEoAHhBCBCIQQgwqEEYAHhBGBCoQRgwqEEYQFhBKACoQShAeEEoEHhBKDCoQTgQiEE4IHhBODCoQQgAaFEIIFhRCDB4UQgAiFEIEHhRGABoURhAqFEoAHhRKECoUShQWFE4EHhRODCYUThAeFE4IFhRGFBoUQhAeFE4AFhhCBBoYQgwWGEYAIhhGEB4YSgAeGEoQIhhOAB4YTgQaGE4MJhhOCBYYQggWGEYEHhhGDCYYSgQeHEIEHhxCCBocQgweHEYEIhxGCB4cRgwmHEYQHhxGABYcSgAaHEoEKhxKEBYcSggqHE4IHiBGCBogRgweIEoEFiBKCBYgSgwh9E4AHfROBB34SgAV+EoEIfhN/CH4TgAZ+E4EHfhOCBX4UgQV+EoIFfhN+B34Tgwd+FH8IfhSACn4Uggd+EYAFfhKDB38RgAh/En8GfxKACX8SgQl/EoIGfxJ+Bn8SgwZ/E34GfxODB38Tfwd/FH4FfxR/B38Uggd/FIMFfxSACn8UgQl/EYEIgBF/BoARgAeAEYEFgBJ/BoASggeAEoMIgBJ+BoATfgWAE4MHgBR+BoAUgwWAFH8GgBSCB4AUgAWAFIEFgBGCB4ERfwaBEYAFgRGBCIERggiBEn8HgRKAB4ESgQeBEoIHgRJ+BoESgwiBE34HgRODCoEUfwqBFIIJgRSAB4EUgQeBE38JghGAB4ISgAeCEoEKghJ/CYISggmCEn4GghKDBoITfgiCE38KghOCCYITgweCFH8FghSAB4IUggqCFIEKghOACYITgQqDEn8IgxOABoMTgQmDFIAFgxSBCHsQggV7EIMHexGCB3sRgwV8EIIKfBCDB3wQhAh8EIEHfBGCCnwRgwp8EYQHfBKDB3wPhAd8EYEGfBKCB30Pgwp9D4QHfRCBBX0QhAZ9EYEIfRGECH0SgQV9EoIHfRKDCn0ShAZ9EIUGfg+DBn4Pggl+D4EGfg+EB34QgAd+EIEJfhCEB34QhQd+EYEKfhGFCH4RhAV+EoQFfw+CBn8PgwZ/EIEGfxGCB38Rgwd/EIIHfxCDB4AQggaBEH0FgRB+B4ERfQiBEX4GgQ9+BYEQfwaCD30Hgg9+BoIPfwaCEHwHghB/CoIRfAiCEX8KghF9B4IRfgqCEn0Hgg98CIISfAaDD34Fgw98BoMPfQqDD38HgxB8B4MQfwmDEHsIgxCACIMRfAqDEX8HgxJ8BYMSfQeDEn4HgxF7BYQPfAaEEHwFhBB/CIQQewWEEXwIhBF/BYQSfQaEEn4KhBJ/BYQRfQeEEX4HhRB8CIUQfQqFEH4HhRB/CIURfAiFEX0JhRF+CYURfwWFEn4Ggg2AB4IMgAmED4IHhA2CB4ULgweFCoMHhAmDCYUIgwmDDYQJhA2EB4QMhAmDDIQJgwuEB4MKhAeDCYQHgQyDB4ELgwmBCoMHgAqDCYAJgweBCYMJgAuCCYAKggmACYIJfw2CCX8Lggl/CoIJfw6DB38Ngwd+DIMHfguDCXsLgwl8C4IHfAqCB3wJggd8CIIHfgyAB3wOfwd8DX8JfA5+B3wNfgd8DH4JfQ1+CX4Mewl9DHsHgAx7B4ALewd/C3sJfwp7B4AKewmACXsHgQ17B4EMewmCDHsHgQt7B4EKeweBCXsJgQ19CYINfQeCDH0JgQx9B4ELfQmBCn0Jgw18B4MMfAmDC3wHggp8CYIJfAeDCXwJgwt9B4YKfgeFC4AJhQqACYQJgAmFCIAJ"},"ek":{"p":[[7688235,0],[4007185,0],[6504224,0],[3021322,0],[5124376,0],[9166938,1],[4034086,1],[8048968,1],[3110173,1],[6537020,1],[5154866,1],[4624170,1],[6273080,1]],"d":"fgCAAH4AfwF+AIECfwB+AH8AfwF/AIADfwCBA38AggKAAH4CgAB/AIAAgASAAIEEgACCAYEAfgCBAH8BgQCAAoEAgQSBAIIBggB/A4IAgACCAIEDfgGAAX4BfwR+AYEDfwF+AH8BfwN/AYABfwGBA38BggSAAX4AgAF/AYABgAGAAYEDgAGCBIEBfgOBAYABgQGBAIEBggSBAX8EggF/AIIBgAGCAYEBfgJ/AX4CgAN+AoEEfwJ/A38CgAN/AoEBfwJ+AX8CggKAAn4AgAJ/A4ACgAGAAoEBgAKCA4ECfwKBAoAAgQKBAYICfwKCAoADggKBBIECggR+A38AfgOAAn8DfwJ/A4ABfwOBAn8DfgB/A4ICgAN+AIADfwKAA4AEgAOBAoADggSBA34AgQN/AYEDgAOBA4EAgQOCAYIDfwCCA4ABggOBBH4DgQN+BH8AfgSAAn4EgQJ/BH8EfwSABH8EgQJ/BH4DfwSCAYAEfgGABH8CgASAA4AEgQSABIIAgQR+AIEEfwKBBIACgQSBAoEEggSCBH8CggSAAYIEgQR+BX8CfgWABH4FgQF/BX8BfwWAA38FgQJ/BX4DfwWCA4AFfgGABX8BgAWAAYAFgQCABYIAgQV+BIEFfwKBBYACgQWBA4EFggCCBYACggWBA38GgAF/Bn8BfwaBA4AGfwGABoABgAaBBIAGfgGABoIDgQZ+AYEGfwSBBoACgQaBA4IGfwOCBoACggaBA34GgAF+B4ADfwd/AH8HgAN/B4EEgAd+AoAHfwSAB4ACgAeBAoAHggSBB38BgQeABIEHgQOCB4ADfgiABH8IfwJ/CIACfwiBAIAIfgOACH8BgAiAAYAIgQOACIICgQh/AoEIgAKBCIEBggiAA38JfwN/CYACfwmBAoAJfwOACYABgAmBBIEJfwCBCYACgQmBAX8KfwF/CoACfwqBAoAKfwCACoABgAqBA4EKfwOBCoAEgQqBAH8LfwR/C4ABfwuBA4ALfwCAC4ACgAuBA4ELfwOBC4ABgQuBAH8MgAR/DH8CfwyBBIAMfwOADIAEgAyBBIEMfwOBDIAAgQyBAH8NgAF/DX8Dfw2BAYANfwCADYABgA2BBIENfwGBDYACgQ2BA38OgAR/Dn8Bfw6BAIAOgAGADoEAgA5/AoEOfwOBDoAEgQ6BAn8PfwB/D4AAfw+BAYAPfwCAD4AEgA+BBIEPfwOBD4AAgQ+BAn8QgAOAEH8CgBCAAoAQgQGBEIAEgwGAAYMBgQODAIADgwCBAIQAgQOCAYICggGDBIMBggKDAYMAggCDBIMAggGDAIMCgAGDBIEBgwKBAIMDgQCEAn8BgwN+AYMDfgCDAX8AgwF/AIQCfgCEA34AhQB+AYIEfgCCAH0AggF9AYADfQGBAnwBgAN9AIACfQCBAHwAgAR7AIABfgF+AH0BfwB9AH8EfQB+A34BfQB+AH0EfwB9A34AfAF+AHsAgAF9AoAAfQKAAHwCggF+BIIBfQCDAX4CggB9BIMAfQSDAHwAgwF/AoMAfwR+DYACfg2BAn0NgAF9DYEAfg2CA30OgAN9DoEDfg6AA34OgQB8DoAEfA6BAXsOgQB7DoIAfA6CAXsPgQR7D4IAfA+BBHwPggN6D4EDeg+CAXkPgQB5D4IEeRCCAHkQgQF4EIIAeRCDAHgQgwN4EYIAeBGDAHkRggF8D4MDfBCDBHwRgwB7EYMBexKDAHsShAJ6EoQEew6AAnsPgAJ6D4AEeQ+AAHkQgAJ4EIABeBGAA3cRgAR3EoABdhKABIINgAOCDX8Cgw2AAoMNfwGDDX4BhA1/AYQNgAKDDn8Agw6AAoQOfwKEDoADhQ5/A4UOgAOEDn4ChQ5+AYUPfwKFD34Ehg9+BIYPfwCHD34Dhw9/AIgPfgCID38BhxB+AIcQfwGIEH4BiBB/BIkQfgSIEX4DiRF+AYUPgASGD4AAhw+AA4cQgAGIEIADiBGABIkRgAGKEYADihKAA4sSgASFEH4AhRB9AoURfQKFEXwChhJ8AIcSfAGAD4ICgQ+CBIAPgwCBD4MDgBCDA4EQgwKAEIQBgRCEA4AQhQSBEIUCgBGEAYARhQOBEYQAgRGFBIEShQOBEoYCgBKGAYIShgGBEocBghKHAoEThwKBE4gDghOHAYIQhQOCEYUEghKFAoMShgSDEocEgxOHA4MTiASDFIgChBSIAoQUiQCAEYMDgBKEAH8ShAB/E4QBfxSFAX8OfgCADn4Cfw9+AYAPfgN/D30DgA99AX8PfACAD3wBfhB8AH4QfQF/EHwBfxB9An4QewN/EHsDfhF7A34RfAR/EXsBfhF6AH4SewN+EnoDfxJ7BH8SegR+EnkBgBB8BIARfAGAEX0BgBJ9A4ASfASAE3wAgBN7BIAUewF9EXoDfRJ6An0SeQF8E3kEfBN4AnwUeAN8FHcEfxB/AX4QfwR+EIACfhF/AX4RgAN/EX8CfxGAAX0RfwF9EYAAfRF+An4RfgN9En4BfRJ/A34SfgF+En8AfBJ+BHwSfwN7En4BexN+BHwTfgR7E30CexR9A3sUfgB6FH4DehR9AXkUfQF5FX0AeRV8AnoVfQF8E38AfRN/A30UfwJ9FX8BfBV/AnwWfwF8F34DexJ/AnoTfQR5FHwDeRV7AHgVewN4FnsBdxZ7AHcXewSBEIEBgBGAA4ARgQSBEYABgRGBA4IRgASCEYEEgxGAAoMRgQOCEoEEghKAAoMSgAKDEoEEghKCAIMSggCEEoEAhBKCBIMTgQSDE4IAhBOBA4QTggGFE4IDhROBAIUTgwKFFIIBhRSDA4YUggOGFIMEhxSDAYYVgwSHFYIAhxWDAYcVhASIFYQCiBaEAIkWhACJF4QBiReFBIQUgQKDFIEAhBWBA4QWgQSFFoEBgBKAAYATgAKAFIAAgBWAA4AVgQOAFoADgBaBAoAUgQGBFIAAgRSBA4EVgQSCFoEDghaCAYIXggSDF4IDfxSAAIAUfwJ/FX8BfhZ/AX4XfgJ0EYEFdBGCBnQRgwd0EoEGdBKCBXQSgwh1EIEJdRCCBXUQgwl1EYAKdRGBBXURggl1EYMHdRGEBnUSgQZ1EoIIdRKDB3UShAh1EoAFdROBBXUTggZ1E4MHdRCACnUQhAh1EoUIdROAB3YPggd2D4MJdhCBBXYQggp2EIMJdhCECnYQgAd2EYAHdhGDB3YRhAh2EYUJdhKEB3YShQd2EoEHdhKDB3YTgAV2E4EJdhOCBXYTgwd2E4QFdhSCBnYPgQh2EIUGdhF/CXYSfwh2FIMIdg+ACnYQfwl2E38FdhOFCHYUgAZ2FIEFdhSECXcPggV3D4MIdw+ACncPgQp3D4QFdxCACncQgQV3EIMFdxCEBXcQfwd3EIUHdxF/CXcRhQd3En8GdxKFB3cTgAd3E4QGdxODBXcThQV3FIAGdxSBCHcUggV3FIMIdxSECngPggd4D4MKeA+ACXgPgQl4D4QHeBCEB3gQhQh4EX8GeBGFBXgSfwV4EoUHeBN/CHgTgAd4E4UFeBOEBXgUgAV4FIEIeBSCB3gUgwh4FIQJeBJ+CXkPgwh5D4QFeRCEBXkQfwl5EIUHeRF/B3kRhQl5En8HeRKFCHkTgAV5E4UGeROEBXkUgAh5FIEFeRSCBnkUgwh5FIQIeRGABnkSgAZ5E38KeROBBnoPgwl6EIAHehCBCHoQggd6EIMHehCEB3oQfwZ6EIUFehGABXoRhAd6EYUFehF/B3oSfwl6EoAHehKFBnoTfwp6E4AFehOECHoThQp6E4EFehOCBXoTgwh6FIAKehSCCXoUgwd6FIQHehSBCnsQgQZ7EIIIexCDBnsQhAh7EIAKexGACXsRgQh7EYQHexGFB3sSgAd7EoUJexOABXsTgQZ7E4IFexODCHsThAp7FIMKexGCBnsSgQZ7EoIFfBGBB3wRggh8EoIIfBKDCHwSgQWEEn4GhRF+CYURfwaFEnwJhRJ9CIUSfgqFEn8FhRGACIUSgAmFE30JhRN+B4UTfwiFEH8JhRB8CIUQgAaFEXsIhRJ7BoUTfAmGEH0IhhB+CIYQfweGEIAKhhB8CYYRewiGEXwHhhF/B4YRgAeGEYEJhhJ7CoYSgAaGEoEHhhJ9BoYSfwaGE3wKhhN9BoYTfgeGE38IhhOACIYUfgeGD30KhhR/BYcPfAmHD30JhxB8B4cQfQaHEHsIhxF7CIcRgAiHEYEHhxJ7B4cSgAaHEoEIhxN7BocTfAWHE4AIhxOBCIcTfQiHE34FhxN/BocUfAaHFH0GhxR+CIcUfwqHFIAFiA99CogPfAaIEHsJiBB8BogQgQWIEXsIiBGBB4gSewiIEoEGiBKCCYgSgAeIE3sFiBOACIgTfAeIFHwKiBR+B4gUfwiIFIAIiBR9B4gPgAiIEYIFiBJ6BYgTgQmIEXoGiQ99BYkPfgeJD38IiQ98BYkPgAiJEHsHiRB8BokQgAWJEIEHiRF7CYkRgQeJEXoKiRJ6CYkSeweJEoEFiRKCCYkTewWJE4AIiROBCIkTfAiJFHwJiRR9B4kUfgiJFH8GiRSAB4kSgAWKD34Gig98CooPfQmKD38Fig+ABooQewiKEHwHihB9B4oQfwWKEIAGihCBCYoRewiKEYEIihJ7CIoSgQiKE3sKihN8B4oTgAWKE30FihR8BYoUfQqKFH4IihR/BYoUgAqKEH4FihOBBooTfgWKE38HihF8BooSfAiLEH0JixB+CosQfwmLEIAIixB8BYsRewmLEXwIixF9BosRfweLEYAGixGBBosSewiLEnwFixJ/CIsTfAmLE30FixN+BosTfwiLE4AHixR+B4sRfgWLEn0HixJ+CIwQfQmMEH4KjBB/CowRfAiMEX0KjBF+BYwRfwiMEYAJjBJ8B4wSfQiMEn4IjBJ/BowSgAmME30HjBN+CYwTfwiNEn4JfhOGCX4Thwp+FIYFfhSHCH4ThQl+E4gKfhSFCn4UiAV+EoUIfhKGCH4Shwd+EogFfhSJCX4VhgV/EoUIfxKHBn8SiAp/EoYJfxOFCX8Thgh/E4gHfxOJBn8UhAp/FIgHfxSJBX8Uhgh/FYUHfxWGBn8VhwZ/FYgKfxKJB38UigV/FocHgBKHCoASiAeAEoUIgBKJBoAThAeAE4kIgBOKBoAUiQaAFIQFgBSFB4AUigmAFYQJgBWFCIAViAaAFYkGgBWGBoAVhwiAFoYKgBaICoAUgwWAFoUKgBaHCYASigWBEogIgRKJCIEShAeBEooFgRODB4EThAeBE4kHgROKB4EUgweBFIQFgRSKB4EUiQiBFYQHgRWFCIEViQiBFYgIgRaFB4EWhgmBFocGgRaICoERhwaCEogKghKEBoISiQmCE4MKghOEB4ITigaCFIQIghSKB4IUiQWCFYQIghWJBYIVigWCFYUJghWIBoIWhQmCFoYHghaHCoIWiAaCEooHghOJB4MShQaDEogGgxKJB4MShAiDE4QFgxOJCoMTgweDFIMJgxSEBoMUiQaDFIoFgxWECoMVhQaDFYgFgxWJBoMVhgeDFYcGgxaFB4MWhgWDFocFgxOFBYMTigeDFIUHgxaIBoQShQWEEocKhBKICoQShgeEE4UKhBOGB4QTiAWEE4kIhBOEBYQUhQeEFIYHhBWFBoQVhgmEFYcHhBWICYQThwaEFIcHhROGCYUThwqFE4gIhRSFCIUUhgaFFIcJhRSICXsSeQp7EnoHexN5BnsTegl7E3sGexR5B3sUewZ7FHoIexJ7BXsSeAd7E3gIexN8CXsUeAV7E3cIexR3CXsUfAp7FXkKexV6CHsVewd8EnkKfBJ4B3wSegV8EnsHfBJ8BXwSdwd8E3sHfBN8BnwTdwh8FHsFfBR8CHwUeQV8FHoFfBV5CHwVegV8FXsFfBF5CXwRegZ8EXsFfRF5BX0Rewl9EngGfRJ7CH0SfAZ9EncJfRJ9B30TdwZ9E3wHfRN9B30Udwd9FHwGfRR9CX0UeAd9FHsIfRV4B30VeQd9FXoGfRV7CH0UdgZ9FXwJfhF4CX4ReQh+EngJfhJ8B34Sdwd+En0HfhN9CH4TdgV+E3cFfhR3B34UfAZ+FH0IfhR4BX4VeAh+FXkHfhV7BX4VfAp+FXoGfhR2BX4Vdwp/EXkGfxF6CX8SeAZ/EnkHfxJ8BX8Sdwl/E3YFfxN3BX8TfAZ/E30JfxR3CX8UfQd/FHwHfxR4BX8VeAZ/FXkHfxV7Bn8VfAl/FXoIfxR7BYAReQeAEXoGgBF7BYASeAWAEnkKgBJ6B4ASewqAE3cIgBN4CIATfQmAFHcHgBR4B4AUfAeAFXgIgBV5B4AVegWAFXsIgBR5BYAUegeAE3kFgRJ5B4ESewWBEngFgRJ6BoETeAiBE3kIgRN6CIETeweBFHgFgRR5CoEUegaBFHsHdhR9B3YVfQl2FX4FdhZ+B3YWfQh3FH4IdxR9CHcVewh3FXwGdxV9BncVfgh3FX8GdxZ8BncWfQZ3Fn4IdxZ/B3cXfQd3FHwFdxd8CHcXfgh4FHwJeBR7CXgUfQZ4FH4IeBR/BngVfwd4FYAJeBZ/BngWgAh4FnwIeBZ+B3gXfAd4F30HeBd+BXgXewl4F38FeRN8CHkTfQd5E34GeRR+BnkUfwp5FHsJeRWAB3kVegp5FnsIeRaACnkWfwh5F3sIeRd/BXkXfAZ5F30HeRd+CHkWegZ5F4AGeRR6BXoTfgp6FHsJehR8BnoUfwh6FHoKehV7BnoVgAV6FXoFehZ6BnoWewZ6FoAHehd7BXoXfwh6F4AHehd8CHoXfgh6F30FexR/CnsUgAV7FYAHexZ7BXsWgAl7Fn8Fexd7CXsXfwZ7F4AKexd8BXsXfQV7F34HexV/BXwUfQV8FH4IfBR/BnwVgAl8FnsFfBaAB3wWfAh8Fn4FfBd7CHwXfAl8F30FfBd/BnwVfAd8FX4IfBZ9B30Ufgp9FX0JfRV+Cn0Wewp9FnwHfRZ9CH0Wfgd9F30GfRd+CIMVgwiDFYIKgxaCB4MWgwaDFoQFgxeDCoQUggmEFIMJhBSEB4QVgwWEFYQGhBWCBoQWggqEFoMFhBaEBYQWhQiEF4EKhBeCCoQXgweEF4UIhBeEBYUUgQmFFIQFhRWACoUVgQWFFYQFhRWFB4UWgAqFFoUIhReBBYUXggiFF4QHhReFCIUXgweFF4AHhRWGBoUWhgqFF4YFhRiCBoUYgwWGFIQFhhSBBYYUhQqGFIAFhhWAB4YVhQqGFoAGhhaFBoYWhgeGF4AJhheFBoYXgQeGF4IFhheDBoYXhAaGGIMIhhWGCoYXhgaGGIIIhhiEB4cUhAeHFIEKhxSCBYcUhQaHFYAFhxWFB4cVhgaHFoAKhxaGCYcXgAiHF4UIhxeGBYcXgQiHF4IFhxeEBocYggmHGIMFhxaFBogUggiIFIMKiBSEBogUgQqIFIUIiBWABYgVhQiIFYYKiBaABogWhQWIFoYJiBeABYgXhQeIF4YKiBeBBYgXggWIF4MHiBeEBYgYggqIGIMKiBiEBogVgQiIFoEFiRSCB4kUgwaJFIQKiRSFBokVgQqJFYIGiRWFBYkVgAqJFoEFiRaFCIkWgAaJF4EGiReCBYkXgwaJFYMGiRWECIkWggiKFIMHihSECooVgQWKFYIJihWDCooVhAqKFYUHihaBB4oWggaKFoMHihaECIoWhQiKF4EFiheDCIoXhAaKF4UHiheCB3wXgAV8F4EJfBeCBn0WgAh9FoEIfRZ/CH0WggV9F38KfReABn0XgQh9F4IIfRh/CX0YgAh9GIIIfRiBCX0XgwZ9GH4KfhV/CH4VgQp+FYIKfhZ+Bn4WgAp+FoEIfhaCBn4Xfwh+F4MKfheCBX4Yfgl+GH8GfhiABX4YgQZ+GIIHfhiDBX4Zfwh+GYAHfhmBB34VgAd+FoMGfhmCBn4Vfgh/FYAHfxWBBX8VggV/FX4IfxZ+BX8WfwZ/FoIIfxaDB38XfgV/F4MIfxd9CX8Yfgp/GIMGfxh/Bn8YggZ/GX4Jfxl/BX8ZgAd/GYEFfxmCBX8VgwZ/FoQFfxeEB38YhAV/GYMHgBV/BoAVggmAFX4GgBWDBYAWfgqAFoMIgBZ9BoAWhAWAF4QKgBd9CYAXfgaAF4MGgBh9CIAYfgeAGIMGgBiECoAZfgeAGX8GgBmCCIAZgweAGYAFgBmBCoEVfwaBFYAJgRWCB4EVfgeBFYMJgRZ+CIEWgwiBFn0GgRd9BYEXfgqBF4MGgReECYEYfgeBGIMIgRiEBoEZfwiBGYAIgRmBB4EZggaBGYMIgRZ/BoEWggWBGH8HgRiCCIEZfgeCFYAJghWBCIIVfgeCFX8JghWCCYIWfgeCFn8HghaDCIIXfgaCF4MGghh+CYIYgwaCGH8HghiCCIIZfgiCGX8JghmACIIZgQeCGYMIghaAB4IYgAaCGIEFghmCCYMVfwaDFYAGgxZ+CYMWfwaDFoAGgxaBBYMXfgaDF38Fgxh+CYMYfwiDGIAGgxiBBoMYggWDGIMFgxl/CoMZgQmDGYIJgxeABYMXgQWEFoAIhBeACoQYgAl5FIUIeRWDCXkVhQh5FYQFehSFCHoVggd6FYMKehWEBXoVhQd6FoMJehaEBnoWhQV6FIYIehWGCHsThQd7FIIGexSFB3sUhgd7FIEGexWCCnsVhQZ7FYYHexWDCHsWgwV7FoQHexaFCHsThgp7FYEJexaCB3sWhgp7FIcIfBKECXwTgwd8E4QFfBOFBXwTggV8E4YHfBSCBXwUhgZ8FIEHfBSHBnwVgQl8FYYHfBWCCHwWggd8FoUHfBaDB3wWhAh8F4MIfBeEB3wTgQh8FoEGfBaGCn0ShAZ9E4MFfROEB30ThQh9E4IJfRSBCn0UggV9FIYGfRSHB30VgQh9FYYGfRWCBn0Whgp9FoMKfRaEBn0WhQV9FYcHfReECH4TgwZ+E4QKfhOCCX4UggV+FYUGfhaFBn4WhAp+FIMFfhSBCH4Vgwh+FIQHfhWEBn8Tgwd/FIMJfxSCCX8VhAV/FoUHgRR8CIEUfQaBFXsJgRV9BYITewiCE3wKghN9CoIUewiCFHwGghR9BYIUfgeCFXsFghV8BYIVfQaCFnsIghZ8BYIWfQiCE34HghR6BYMTfAWDE30KgxN7B4MTfgaDFHsGgxR+BYMUegmDFH8FgxV6B4MVewWDFX4HgxZ7CYMWfAaDFn0FgxN6CIMWegeDFXkFhBJ8CYQSfQWEE3sGhBN8B4QTfQWEE34FhBR6BYQUfgiEFH8GhBV6CIQVfwqEFX4IhBZ7CIQWfgeEFnwGhBZ9B4QXfAWEF30JhBN6BoQTfwiEFXkGhBZ6BoQWfweEF3sIhRN7BoUTegmFFHoIhRR+B4UUfwWFFHkFhRV6CoUVfwiFFX4HhRZ7B4UWfgWFFnwIhRZ9BYUXfAmFFnoHhRR7BoYTewqGFHsJhhR6B4YVegqGFXsIhhV+BoYVfwiGFnsJhhZ8BoYWfQWGFn4GhhR9CIYVfAaGFX0IhxR7BocVewmHFXwHhxV9CIcVfgmHFnsHhxZ8CYcWfQp+F4AKfhqACn4XgQp+GX4Ffhp/Bn4agQl/F38IfxeABn8XgQh/GIEFfxp/CH8agAh/GoEFfxeCCoAXfwqAF4AFgBeBBoAYggWAGn8GgBqBBYAaggeAGoAFgBeCCYAafgWBF38IgReBCIEafgqBGn8HgRqBBoEagAeBF4AFgRiBCIIXfwaCF4AKghqAB4MZgAiED4ELhA6BDIQNgQyEDIEKhhCCCoYPggqGDoIMhg2CC4YMggqGC4IKhgqCC4USgQqFEYEMhRCBCoUPgQqFDoELhQ2BC4UMgQqFC4EKhQqBDIUJgQyFEYIKhRCCC4UPggyFDoILghCBCoIPgQuCDoELgg2BCoIMgQqDEIMMgw+DC4MOgwuDDYMLgwyDCoMLgwyDCoMMhRCFCoUPhQqFDoULhQ2FCoUMhQuFC4UMhQqFDIUJhQqFB4ULhhGHCoYQhwuGD4cKhg6HDIYNhwuGC4cKhgqHCoYJhwyCEIIKgg+CDIIOgguCDYIKgxCECoMPhAqDDoQLgw2EDIMMhAqDC4QMgxCGDIMOhgyDDYYLgwyGDIMLhgqDCoYKgwmGDIMIhgyDEYgKgxCIC4MPiAqDDogMgw2IDIMMiAuDC4gKgwqICoMJiAyBEIcLgQ+HDIEOhwuAD4QLgA6ECoANhAuADIQKgAuEDIAKhAuACYQLgAiECoAHhAt+EIgKfg+IC34OiAt+DYgMfgyIC34LiAx+CogMfgmICn4IiAp+B4gLfgaIC38Rgwx/EIMLfw6DDH8Ngwt/DIMMfwuDDH8Kgwp/CYMKfwiDC34Rhgp+EIYMfg+GC34Ohgx+DYYLfhGFCn4QhQt+D4UMfg6FC34NhQt+EoIKfhGCDH4Qggp+D4IKfg6CC34Mggp+C4IKfgqCDH4Jggt+CIILfBGFCnwQhQt8D4ULfA6FCnwNhQt8DIUMfhGDDH4Qgwp+D4MKfg6DC34Ngwt+DIMMfguDCn4Kgwx9EIIMfQ+CC30Oggx9DYIMfQyCCn0Lggx9CoILfQiCCnsPgwp7DoMKew2DC3sMgwt6DoMMeg2DDHoLgwp6CoMKegmDC3wQgQp8DYEMeRGBCnkOgQp5DYELeQyBC3kLgQx5CoEKeQmBDHkIgQt4DoIMeA2CCngMggx3EYEKdw6BCncMgQt3C4EKdwqBCncJgQx3CIEMfRB/Cn0Pfwx9Dn8MfQ1/Cn0Mfwp9C38KfQp/C3kPfwt5Dn8MeQ1/DHkMfwp5C38KeQp/CnkJfwt5CH8MeQd/CnsRfgp7EH4Lew9+C3sOfgx7DX4Kewx+DHsLfgx7Cn4Lewl+CnsIfgt8EX4KfBB+C3wPfgt8Dn4KfA1+CnwMfgx8C34MeRF8CnkQfAt5D3wMeQ58C3kNfAp5DHwMfRB+Cn0Pfgp9Dn4KfQ1+DH0Mfgt9C34KfQp+C3wRfAp8EHwLfA98C3wNfAp8EHsMfA97C3wOewx8DXsMfw59DH8NfQx/DH0Kfwt9Cn8KfQt/CX0LfBB5CnwPeQp8DnkLfA15C3wMeQp8C3kKfAl5C34Pewt+DnsMfg17C4AQfQuADn0LgA19CoAMfQyAC30MgAp9C38QeQt/D3kMfw55DH8NeQqAEHsKgA97C4AOewyADXsMgRF7DIEQewuBD3sKgQ57CoENewyBDHsLgQt7CoEKewqCD3kLgg55C4INeQqCDHkKggl5C4EQfQqBD30KgQ59C4ENfQyBDH0KgQt9DIEKfQyBCX0LgQh9DIEHfQuCEHsMgg97CoIOewyCDXsLggx7C4ILewqCEX0KghB9C4IPfQuCDn0Mgg19C4IMfQyEEXsKhBB7C4QOewqEDXsKhAx7CoQLewyDEX0KgxB9DIMPfQqDDn0Mgw19C4MMfQuEEHwKhA98C4QOfAyDEX4KgxB+DIMPfguDDn4Kgwx+C4MLfgyDCn4Kgwl+DIMIfgyHEX0Khw59C4cNfQqHDH0Mhwt9C4gRfQqIEH0LiA59DIgSfwqIEX8MiA5/C4gNfwuIDH8MiAt/C4gKfwyEEIAKhA+AC4QMgAqEC4AMhAqACw=="},"pinus":{"p":[[4336408,0],[5519135,0],[3285008,0],[6504998,0],[4891468,1],[7029284,0],[3770938,1],[2911790,1],[2053410,1],[2383398,1]],"d":"fwB/AH8AgAF/AIEBgAB/AoAAgACAAIEAgQB/A4EAgACBAIEAfwF/A38BgAGAAX8DgAGAAYABgQOBAYABgQGBAn8BgQOBAX8BfwKAA38CgQGAAn8DgAKAAYACgQKBAn8DgQKAAn8DgAOAA38CgAOAAIADgQGBA4ADfwSAA4AEfwKABIADgASBAIEEgAB/BYACgAWAAYAFgQOABX8BgQWAAH8GgAKABn8DgAaAAoAGgQCBBoABfweAAYAHfwCAB4ABgAeBAYEHgAB/CIAAgAh/A4AIgAKACIEDgQiAAX8JgACACX8BgAmAAYAJgQCBCYABfwqAAoAKfwCACoACgAqBA4EKgAB/C4AAgAuAAYALfwCAC4EDgQuAAX8MgACADIAAgAx/AYAMgQKBDIAAfw2AAIANgAGADX8BgA2BAYENgAJ/DoAAgA6AAYAOfwKADoEDgQ6AAIAPgACAEIAAgBGAAoASgAGAE4ABgBSAAIAVgAGAFoABgBeAAoAYgAGAGYAAgBqAA4AbgACAHIABgB2AA4IAgAODAIABgQCCAIIAggGAAIIDfgCBA34AfwOAAH4BggB+A3sEfwR7BIAFewSBBnsEggR7BIMEfAR9BHwEfgZ8BH8EfASAB3wEgQh8BIIGfASDBnwEfAR9BHwFfQR9Bn0EfgV9BIAGfQSBBH0EggR9BIMIfQSEBn4EewR+BHwFfgR9BH4EfgZ+BIAJfgSBBn4EggZ+BIMEfgSFBn8EfAR/BH0IfwR+CH8EhAV/BIUGfwSDBoAEfAmABH0EgASDB4AEhAmABIUGgAR7BIEEewaBBHwGgQR9CYEEfgmBBIMFgQSEB4EEhQSCBHsGggR8BoIEfQeCBH4IggSFBIMEewSDBHwEgwR9BYMEfgaDBH8JgwSABIMEgQWDBIIEgwSDB4QEfQSEBIAEhASBCIQEggmEBIMGhAR+BIQEfwiFBIAFhQSBBYUEggaFBH4EhQR/BnsFgAR7BYEGewWCBnsFgwR8BX0GfAV+BnwFgAl8BYEJfAWCBnwFgwR8BX8HfQV8BH0FfQZ9BX4JfQV/CH0FgAR9BYEGfQWCB30FgwR9BYQGfQV7BH0FhQR+BXsEfgV8Bn4FfQR+BX4JfgV/CH4FgAR+BYEHfgWCB34FgwR+BYQEfgWFBH8FfAZ/BX0GfwV+BH8Ffwh/BYEGfwWCCX8FhAR/BYUGfwV7BH8FgwmABX4HgAWCBIAFgwaABYQEgAWFBIAFfAaABXsEgQV7BIEFfQmBBX4GgQV/BoEFgQmBBYIEgQWDCIEFhAaBBYUEgQV8BIIFewaCBXwEggV9B4IFfgiCBX8JggWABoIFgQmCBYUEggWDCYIFhAaDBXwGgwV9B4MFfgeDBYAIgwWBCYMFggSDBYMIgwV7BIMFfwaDBYQGhAV8BIQFfQSEBX4GhAV/BIQFgASEBYEEhAWCCYQFgwaFBYAGhQWBBIUFggaFBX4GhQV/BIAFfQSCBYIHfgaAB38GgQl/Bn8IgAaCCYEGfweBBoEJggaABnsGfwZ7BoAGewaBBHwGfgR8Bn8GfAaABXwGgQZ8BoIJfQZ9Bn0Gfwl9BoAIfQaBB30GgwR9BoQEfQZ8Bn0Gfgl9BoIJfgZ7Bn4GfAV+Bn0FfgZ+Bn4GgQl+BoMFfgaEBn4GhQR+BoIEfwZ7BH8GfAR/Bn0GfwZ+CX8Gggh/BoMFfwaEBn8GhQSABnsEgAZ9B4AGhASABoMEgAZ8BIAGhQaBBnwEgQZ9BYEGfgeBBoMHgQaECYEGewSBBoIIgQaFBoIGewaCBnwGggZ9B4IGfgeCBoIHggaDCIIGhAiCBoUEgwZ7BIMGfAaDBn0EgwZ+BoMGgAmDBoMFgwaEBIMGhQSDBn8HgwaCBoMGgQeEBn4GhAZ/CIQGgAWEBoEIhQZ+BoUGfwSFBoAEhQaBBnsGfgZ8Bn0EfgZ/CYAGfgiCBn8GggaBB4QGgwSEBoIEfAd/BnwHgAZ8B4EGfAd+BnwHggR9B34EfQd/B30HgAZ9B4EGfQeDBn0HfQR+B30Gfgd+BH4HfwZ+B4AJfgeDBH4HgQl+B4IIfgeEBH4HfAR/B3wEfwd9BH8HfgR/B38HfweBCH8Hggd/B4MGfweEBoAHfAaAB34EgAeCB4AHgweAB30JgAeEBIEHfAaBB30EgQd+BIEHfwSBB4EHgQeCB4EHgwiBB4QEggd9BoIHfgaCB4AJggeBBoIHggeCB4MHggeEBIIHfASDB30Ggwd+BoMHgAaDB4MGgwd/B4MHgQmDB4IGhAd/BoQHgASEB4EEhAeCBIIHfwZ+CIAGfgh+Bn4IggZ/CH4Gfwh/CH8IgQZ/CIIGgAiCCIAIfgaBCH4EgQh/BIEIgQSBCIIJggh+BoIIfwSCCIAGggiCBoMIgAR7CH4Eewh/BnsIgAZ8CH4GfAh/BnwIgAZ8CIMEfAiCBn0IfgV9CH8HfQiACH0IgQl9CIIIfQiDBH0IfQR+CHwGfgh9BX4Ifwd+CIEGfgiDCX4IewZ/CHwFfwh9Bn8Igwh/CIQGfwiFBoAIfQmACIMFgAiEBIAIhQaACHwEgQh7BIEIfAaBCH0FgQiDCIEIhASBCIUEggh8BIIIfQeCCIMEggiBCIMIfASDCH0Egwh+BIMIfweDCIEJgwiCBYMIgwSECH4EhAh/BIQIgAeECIIEhQh+BnwIgQZ9CIQEfgiEBH8IewSACHsGggh7BIIIhASECIMGhQh/BIUIgAZ+CX8HfgmACX4JgQh+CYIIfwl+B38JfwZ/CYEJfwmCB4AJfgmACYIJgQl+BIEJfwSBCYEGggl+BoIJfwaCCYAHggmBB4IJggZ9CYAEfQl/Bn0JggR+CX4GfgmDBH4JfQR/CX0EgAmDBIAJfQSBCX0GgQmDCYEJggiDCX8GgwmACYMJgQaDCYIEfAqABXwKgQZ8Cn4GfAp/BnwKggR9Cn8EfQqABX0KgQl9Cn0EfQp+BX0KgwZ+CnwEfgp9Bn4KgAR+CoEIfgqCB34KfgR+Cn8JfgqDBH4KhAR/CnwGfwp9Bn8KfgR/CoIGfwqDB38KhAaACnwEgAp9B4AKfgeACoIGgAqDB4AKhASBCnwGgQp9CYEKfgeBCoIHgQqDBoIKfQeCCn4Gggp/CIIKgQeCCoIGggqDCIMKfQaDCn4Egwp/BIMKgQaDCoIFgwqDCIMKgAiECn4GhAqBBIQKfwR8CoMEfQqCB38Kfwd/CoEIgQp/CYEKgQSCCoAGggqEBoMKfASECoAGhAqCBIQKgwR+C4AFfgt/BX4LgQd/C34FfwuCBH8LfwR/C4EEgAt+BIALggaAC4MGgQt/BoELgQaBC4IEgQt+BYILfgSCC38EgguABoILgQiCC4IEgwuABnwLgAR8C34GfAt/BnwLgQZ9C34EfQt/Bn0LgAZ9C4MEfQuCBn4Lggd+C4MFfgt9BH4LfgV/C3wGfwt9BH8Lgwd/C4QGgAt8BoALfQSAC4QEgQt9CIELgwiBC3wEggt8BIILfQWCC4MJgguEBoMLfQSDC34Fgwt/BYMLgQWDC4IEhAt+BIQLfwSEC4AEhAuCBnwMgAZ8DH4EfAx/Bn0MfgR9DH8GfQyABH0MgQZ9DIIGfQyDBH4MfQR+DH4Efgx/CH4MgAR+DIIHfgyDBH4MfAZ+DIEGfgyEBH8MfQR/DH4Hfwx/BH8MgQh/DIIGfwyDCIAMfASADH0GgAx+CYAMgweADIIGgAyEBIEMfgmBDH8JgQyBB4EMggaBDIMGggx8BIIMfQSCDH4Eggx/B4IMgASCDIEEggyDCIMMfQaDDH4Ggwx/B4MMgAeDDIEGgwyDBIMMggaEDIAGhAyBBoQMggSCDIIIfg1/Bn4NgAZ+DYIEfg1+BH4NgQV/DX4Efw1/CX8NgQl/DYIHfw2DBIANfgaADYIIgA2DBoENfgWBDX8EgQ2BB4ENggmBDYMGgg1+BIINfwaCDYAGgg2BCIINggaDDX8Ggw2ABoMNgQR9DX4GfQ2ABn0NgQZ9DYIGfQ1/Bn4NfQR+DYMEfw19BIANfAaADX0EgA2EBIENfQSCDX0Ggg2DBIMNggSDDYMEgw1+BIQNgAZ8DoAGfQ5+BH0OfwZ9DoAGfQ6BBn0OggZ+Dn4Efg5/CX4OgAl+DoEHfg6CBH4OgwZ+Dn0Efw59BH8Ofgh/Dn8Hfw6BB38OggZ/DoMJgA58BoAOfQSADn4HgA6CBIAOgwiADoQEgQ5+BoEOfwmBDoEJgQ6CBoEOfQSBDoMGgg59BIIOfgaCDn8Jgg6AB4IOgQiCDoIGgg6DBoMOfgSDDn8Ggw6ABoMOggSEDoAEfw+ABoAPfweAD4EGgQ+ACX4PfwR+D4EEfw9/Bn8PgQl/D34FgA9+BIAPggaBD34GgQ9/CIEPgQiBD4IEgg+ABIIPgQR9D38EfQ+ABH4PgAh+D34Efg+CBX4PgwZ/D4IEfw+DBH8PfQSAD30FgA+DBIEPgwSCD34Fgg9/CIIPggmCD4MGgw9+BoMPfwWDD4AHgw+BBIMPggZ9EIAGfhB/BH4QgAZ+EIEIfhCCBn8QfgZ/EIAEfxCBB38QggR/EIMEgBB+BIAQfwaAEIEHgBCCBIAQfQaAEIMGgRB+CIEQfweBEIAGgRCBCIEQggeBEIMGghB+BoIQfweCEIAIghCBB4IQggSDEH8GgxCABIMQgQR+EH4EfxB/CH8RfwR/EYAHfxGBBIARfweAEYEEgRF/CYERgAmBEYEHfRF/BH4RfgR+EX8EfhGABn4RggZ+EYEHfhGDBn8RggR/EX0GfxF+BYARfQSAEX4EgBGCBIARgwSBEYIEgRGDBoERfgSCEX4EghF/BoIRgAmCEYEHgxF/BoMRgASDEYEEfRGABoIRggeDEX4GgxGCBn4SfwR+EoAGfhKBCH4SggR/En8IfxKABn8SgQR/EoIEfxJ+BoASfgSAEn8GgBKBCYASggSAEoMGgRJ/CIESgAaBEn4GgRKBCIISfgaCEn8EghKABoISgQR+En4EfhN/B34TgAl+E4EGfxN/CH8TgAl/E4EIfxOCB38SgwSAE34JgBN/BoATgQiAE4IHgRN/CIETgQaBE4IEgRKCBoETgAmCE4AHghKCBIMSgAR+E34GfxODBIETfgaCE34EghN/BoITggaDE4AGgxOBBH4UfwR+FIAJfhSBBH8UfwR/FIAHfxSBB38TfgaAFH4GgBR/CIAUgQWAFIIFgRR/BoEUgAiBFIEFghSAB4EUggZ/FH4EfxSCBoEUfgaCFH8GfhV/Bn4VgAR+FYEGfxV/CH8VgAl/FYEIfxWCBoAVfgaAFYEEgBV/BIAVggiBFX4EgRWACIEVgQeBFYIGgRV/BoIVgASCFX8EgBZ/BoEWgAZ+Fn8GfhaABn4WgQR/Fn8EfxaAB38WgQSAFoEGgBZ+BIAWggSBFoEIgRZ/BoIWgAaCFoEEfhd/Bn4XgAZ/F38GfxeABn8XgQSAF34EgBd/BoAXgQSAF4IGgRd/BoEXgAaBF4EEgheABoIXgQZ/GIAEgBh/BIAYgQmBGH8EgRiACH8ZfwZ/GYAHfxmBBoAZfwiAGYEJgRl/BIEZgAmDBIQFgB6ABg=="},"kuning":{"p":[[4861720,0],[6175776,0],[3547664,0],[2890252,0],[7227430,0],[15902728,1],[16762910,1],[16752128,1],[14257664,1],[16771450,1],[16768842,1]],"d":"fwCAAH8AfwB/AIEBgAB/AoAAgACAAIEAgQB/A4EAgAGBAIEAfwF/A38BgAGAAX8DgAGAAoABgQOBAYACgQGBBH8BgQOBAX8CgAJ/A4ACgAKAAoECgQJ/A4ECgASBAoEAgAOAAIADfwKAA4EAgQN/AYEDgAOBA4EEgASAA4AEfwCABIECgQR/A4EEgAGBBIEBgAWABIAFgQSBBYABgQWBA4AFfwGBBX8DfwaAAoAGfwOABoACgAaBAIEGgAF/B4ABgAd/AIAHgAGAB4EBgQeAAH8IgAGACIACgAh/AIAIgQGBCIADfwmAAYAJfwGACYACgAmBAIAKgAKAC4ABgAyAAIANgAKADYECggCABIMAgASBAIIAggCCBIIAgwSAAIICgACDA34AgQB+AIIAfgCAAH8AfgN+AH4AgAB+AYIAfwCCAH4CgwB+AX8KgAF+CoABfgqBAH8KgQF9CoACfQqBA30LgQF9C4AEfguBAnwLgQR8C4ACfAuCAXsLgQB7DIEAfAyBBHwMggN7DIIBew2CA4EKgACACn8EgQp/AoIKgACCCn8BgwqAA4MKfwODC38CgwuAA4QLfwKEC4AChAt+A4ULfwOEDH8DhQx+AoUMfwCGDH4EgAqBA4ALgQOBC4EEgAuCAYAMggGADIEDgQyCAYAMgwGADYMEgQ2CA4ENgwCBDYQDgQ6EAIEOhQF/Cn8Dfwt/BIALfgKAC38Efwt+AH8MfgGADH4Cfwx9AH4NfQN/DX0Efw1+A38NfAB+DXwAfg57A38MgAB/DH8Afw2AAn8NfwN+DYACfg1/A34OfwR+DoAAfg5+AH0OfwN9D38DfQ9+A3wPfgJ8EH4CgQ2AAoENgQOCDYACgg2BAoEOgQOCDoABgg6BA4MOgQOCDoIBgw+BAYMPggCEEIICeA2CBXgMgQZ4DIMGeA2BB3gNgAd4DYMIeA6DCXkMgQh5DIAKeQyDB3kNgAd5DYEJeQ2DBXkOgAh5DoEIeQ6CCXkOgwp5C4IGeQyCB3kNhAZ5D4IHeQuBCHkNfwV5DoQGeQ+BB3oLgQl6C4IKeguDBXoMgAh6DIMFegyECXoNfwZ6DYAFeg2ECnoOgAV6DoMFeg6ECnoPgAV6D4EIeg+CCnoLgAh6DH8Keg5/CXoPgwl7C4IIewuACXsLgwh7DIAFewyDB3sMhAp7DYAIew2EB3sNfwZ7DoAIew6EBnsOgwV7D4AIew+BBXsPggV7D4MFewx/BnwMgAZ8DIMFfA2AB3wNhAZ8DX8HfA6DBXwOgAV8DoEIfA6CCXwPgQZ8D4IIfA2DCn0Mggp9DIMHfQyAB30NgAV9DYEJfQ2DCH0OgAp9DoEIfQ6CCX0OgwZ9DIEKfQ2CCn4NgQl+DYIGgw1+CYMNfwWDDH4Kgwx/B4MNfQaDDYAKgw5/B4QMfgaEDH0IhAyACIQNfQaEDX4FhA1/CYQNgAiEDXwGhA59CoQOfgeEDn8IhA6ACYQPfgeED38FhQt9CIULfgWFC4AJhQx9CoUMgAeFDXwKhQ2ABoUNgQqFDnwHhQ59B4UOgAeFDn4JhQ5/BYUPfgqFDHwFhQyBB4UOgQWFD30FhQ9/CYUPgAiGC34Ihgt9CYYLfweGDHwGhgx9BYYMgAeGDIEJhg18B4YNgAmGDYEKhg58CIYOgAWGDoEGhg59CIYPfQmGD34Ihg9/CIYPgAWGC4AIhwt9CocLfgeHC38KhwuACYcMfQmHDIAIhwx8BocMgQWHDXwHhw2ACIcNgQmHDnwHhw59CYcOgAmHDoEHhw99B4cPfgmHD38Ghwx+CYcMfwiHDn4Jhw5/CYgLfgmIC38KiAx9BogMfgaIDH8IiAyACYgNfAaIDX0FiA2ACIgOfQeIDoAHiA5+CYgOfwiID34GiA9/CIgNfgiIDX8FiQ1+CokNfwd/D4QGfw+FCX8OhAV/D4MKfw+GBn8Qgwp/EIQIfxCFBn8QhgmADoQJgA6FCYAOgwiADoYKgA+DBYAPhgeAEIMIgBCECIAQhQmAEIYFgA2EBoAPhwaAEYQGgA2FCoAOhwWAEYUFgQ2FBoEOgweBDoYFgQ6HCoEPggeBD4MFgQ+HCYEQgwWBEIYIgRCHCoEQhAiBEIUHgRGFCYERgwaBEYQIgg2ECoINhQqCDoMIgg6ECYIOhQWCDoYGgg6HB4IPggWCD4MFgg+HCIIQgwaCEIYJghCFBYIRhQmCEIQIghGECYMNhQiDDoMFgw6ECoMOhQmDDoYKgw+DCIMPhweDD4YHgxCDCYMQhgiDEIQHgxCFB4MRhQqDD4QKgw+FCYQPhAmED4UJhBCEBoQQhQZ8DnsHfA58CHwPewl8D3wIfA99B3wOfQZ8EHwGfQ17BX0NfAV9DX0HfQ57CX0OfAl9Dn0HfQ56CH0Pewl9D30JfQ96Bn0PfAh9EHsJfRB8Cn0OfgZ9EH0Ffg17BX4Negh+DX4Kfg56BX4Pegl+D34HfhB7B34QfQl+EHwJfg95CX4Qfgp/DXsKfw56B38Ofgl/D3kJfw96CX8Pfgl/EHoFfxB7BX8QfQd/EHwGgA18CoANewiADX0IgA56B4AOeweADn0FgA5+CIAPegWAD34HgA97CIAPfQiAEHsFgBB8CIAQfQWADnwHgA98BYEOewaBDn0FgQ97B4EPfAqBD30JeRB+CnkRfgl6EH0GehB+B3oQfwp6EX0KehF+CHoRfwh6En4Ieg9+CXoQfAp6EYAKehF8CnoSfQh6En8Few99B3sPfgV7D38HexB8B3sQfQl7EH8HexCACHsRfAh7EYAIexF9B3sRfwh7EnwHexJ9CXsSfwh7EoAHexJ+BXsPfAh8D38HfBCAB3wRfAp8EYAHfBJ8BXwSgAV8En0KfBJ/BXwSfgl8D4AIfRB/CX0QgAd9EXwKfRGABX0SfAd9En0FfRJ/CX0Sfgh9EX0HfRF/CX0SgAd+EH8FfhCAB34RfQZ+EX8IfhF8B34RgAl+En0HfhJ+BX4SfwZ+EX4JghCCCIIRgQmCEYIKghGDCoMQgQiDEIIIgxGBCYMRggeDEYMFgxKCBYMSgwmDEIAJgxGECoMRgAmDEoEIgxKABoMShAqED4MIhA+BCoQPggWEEIAHhBCBB4QQgwiEEYAHhBGEBYQSgAWEEoEJhBKDBYQShAWEEoIFhA+ABYUPgQaFD4IFhQ+DB4UQgAiFEIQJhRGACIURhAmFEYUGhRKABoUShAeFEoEHhRKDB4USggeFD4QKhRCBCYUQgweGD4EHhg+CBYYPgwiGEIAGhhCBB4YQgweGEIQJhhGACIYRhAmGEoEHhhKDBYYShAqGEoIFhhCCB4YRgQiGEYMFhxCCCocQgwWHEIEGhxGBCYcRggWHEYMFhxKCCYcSgwZ+EoAGfhKBCH4Sggh+E38HfhOABX4TgQZ+E4IKfhGBCn4Rggp+EoMKfxCACn8RfwV/EYAIfxGBB38Rggd/En4GfxJ/BX8Sgwp/EoIJfxN+Cn8Tfwd/E4IIfxODCH8TgAp/E4EFfxSABX8QgQd/EYMHfxSBBoAQfwiAEIAGgBCBB4ARfwaAEYIHgBF+B4ARgwiAEn4IgBKDCYATfwmAE4IFgBODCoAUfwaAFIAGgBSBBoAUggqAE34JgBCCBoEQgAWBEIEJgRF/CIERgAmBEYEIgRGCBoERfgiBEn4FgRKDCYETfweBE4IJgROACIETgQeBFIAKgRSBCoESfweBEoIHghGACIIRfwWCEn4FghJ/CoISggWCEoMFghN/CIITgAiCE4IFghOBCoISgAiCEoEFgxOACYMTgQd8D4MFfBCCCnwQgwV8D4QJfBCECn0Pggd9D4MIfQ+EBX0PgQp9EIEIfRCEB30QggV9EIMJfRGCCX0Rgwp+DoEKfg6CCX4Ogwd+DoQJfg+BCX4PhAV+EIEHfhCECH4RgwV+D4AKfg+FCX4RhAp/DoIIfw6DBn8PgQd/D4IHfxCCCoAPggaAD4EHgA+ECIAQfgaBD34FgQ9/B4EQfQiBEH4HgRB/BoEOfgiBEHwGgRF9B4IOfQiCDn4Jgg98BYIPfweCEHwKghB/BYIRfQiCEX4Fgg58B4IOfwiCEXwGgw5+CIMOfQmDD3wIgw9/B4MPeweDD4AHgxB8CoMQfweDEXwFgxF9BYMRfgmDEX8Ggw58B4QPfQmED3wHhBB8BoQQfwaEEH0IhBB+CIQRfQeEEX4HhRB+Bg=="},"birch":{"p":[[15262418,0],[1315344,0],[16052452,0],[16447210,0],[2499102,0],[2762274,0],[8766000,1],[11855962,1],[10410050,1],[13169270,1],[13955722,1]],"d":"fwCAAIAAfwCAAIABgACBAoEAgAJ/AYACgAF/A4ABgACAAYEDgQGAAH8CgAOAAn8EgAKAAYACgQSBAoABgQJ/AIECgQOAA4AEgAN/AIADgQKBA38CgQOAAYEDgQSABIADgAR/AoAEgQOBBH8DgQSAA4EEgQCABYABgAV/AYAFgQOBBYAEgAaAAoAGfwOABoEAgQaAAIAHgASAB38DgAeBAYEHgAKACIAEgQiAAIAJgAKBCYACgAqAAIEKgAGAC4ADgQuAAIAMgASBDIAEgA2AAYENgACADoAEgQ6AAoAPgAGAEIACgBGAAIASgAB/EoADgAh/BIEIfwSACX8AgAp/A4ALfwKBC38DgAx/A4EMfwOADX8DgQ1/AoEOfwOBD38Dgg9/A4IQfwSCAIAFgQCBAIEAggB/AIEAfwCCBX4AgAV/AH8AfwB+AIEAfwCBAH4Ffw+AAH4QgQB+EYEAfRGBAH0SgQR9EoIAfBKCAIEPgACBEIAAghCAAIIRfwSDEX8AgxJ/AIQSfwCFE34Aggx+BIIMfwCCDX4Egw1+AIMOfgCEDn4AhA99BIUPfQSFEH0Afw2AAIANgQSADoEEfw6BAH8PggB/D4MEfxCDBH8RgwR/EYQEexKBBnsSggd7EoMIexOBBnsTggl7E4MGexGCCnsSgAZ7FIIGexGBCHsRgwZ7E4AKexSBBnwRgAp8EYEJfBGCBnwRgwp8EoAKfBKDCnwTgAl8E4MJfBSACXwUgQl8FIIKfBSDCnwShAh9EYIJfRGDCH0SgAp9EoMKfRKECX0TgAl9E4MKfRSAB30UgQh9FIIIfRSDCH0RgAd+EYIKfhGDCn4SgAd+EoMKfhKECX4TgAp+E4MHfhSBBn4UggZ+FIMHfhKBB34SggZ+E4EHfhOCB38Sggp/EoEJfxKDCX8TggqCE34IghJ+CIISfwiCE30KghN/CoIUfgiCFH8GgxJ+BoMSgAmDE30KgxOACIMTfgiDE38HgxR+B4MUfwqDFIAHgxJ9BoMUfQqDEnwJhBF/CIQSfQaEEn4HhBKACoQTfAaEE4AHhBN9BoQUfQmEFIAHhBR+BoQUfwiEEX4HhBJ8CYURfgeFEX8IhRJ9BoUSfgeFEn8JhRKACIUTfAmFE30JhROACYUUfQeFFIAKhRR+B4UUfwqFEnwIhhJ+CYYSfwiGEn0KhhKABoYTfQiGE34JhhN/CIYTgAaGFH4IhhR/BoYUgAd9EYQJfhGECX4RhQZ+EoUJfhCDCX4QhAh+E4QGfhOFB38QhAl/EIUJfxGFCH8RggZ/EoUJfxODCH8ThAd/E4UHgBCECIARgwaAEYUGgBKCCYASgweAEoUIgBKECIATgwqAEYQHgRKECoMQfQaDD3wHgw99B4MQewmDEHwKgxF8CYMPfgiDEH4GgxF9CYQPfAqED34HhA97CoQQewiEEH4IhBF8CYQRfQmEEXsHhQ98CYUPfgeFD3sIhRB7CIUReweFEXwHhRF9CoUQfgaGD30Khg98CYYPeweGD34JhhB8B4YQfgmGEXwHhhF9BoYRfgmGEHsHhhB9BocPfQiHEH0HfhSAB34VgAd+FYEKfxSACH8UgQp/FIIHfxR/CH8VgAZ/FYEJfxWCCH8TgAZ/E4EGfxV/Bn8WgAeAE38GgBOACoATgQiAE4IHgBR/CoAUgAeAFIEGgBSCCoAVfweAFYAIgBWBB4AVggiAFn8JgBaABoAWgQqAFoIKgBR+CoAUgwmBE38JgROACIETgQmBFH8HgRSCCoEUfgqBFIMGgRV/CIEVggaBFoAGgRaBCoEWggmBE4IGgRSACoEUgQaBFYAIgRWBCYITgAaCE4EHghSACIIUgQmCFIIJghV/B4IVggeCFYAIghWBB4IWgAqCFoEJgxSBCIMVgAd8E34IfBN/B3wUfgp8FH8IfRN+Bn0TfwZ9FH4HfRR/Cn0SfgZ9En8KfRV+Cn0Vfwd+En4IfhJ/B34TfgZ+E30IfhR+CX4UfQp+FX4HfhV/CH8Sfwd/E34IfxN/CX8Ufgh/FX4GgBN+BoITggqCE4MKghSDCoIVgwaDE4EJgxOCCYMTgweDFIMGgxWDB4MVgQeDFYIJhBOBCoQTggaEFIIHhBSDCYQVgQqEFYIGhBSBCoUUgQmBEYAIghKCCIIRggeCEIIHghCDCIIPgwiCDoMHgg2DB4ESgwiBEYMHgRCDB4EPgweBDoMIgBGCCIAQggiAD4IIgA6CCIAQgQiAD4EHfxGBCH8QgQd/D4EHfhCACH4PgAd9EX8HfRB/CH0Pfwh+EX8IfhB/B34Pfwh+Dn8Ifg1/CH8Rfwh/EH8Hfw9/B38Ofwd/En0IfxF9CIASfQiAEX0HgBB9CIESfgiBEX4HgxF+CIMRgAiDEIAHgw+AB4MOgAg="},"ungu":{"p":[[1445404,0],[2760240,0],[3679808,0],[4533842,0],[1971236,0],[11027711,2],[13659391,2],[10431743,2],[13660415,2],[13930751,1],[7610056,1],[6821560,1],[10436863,1],[12084479,1],[9055202,1]],"d":"fwCAAH8AfwF/AIECgAB/A4AAgAGAAIEBgQB/AIEAgAKBAIEBgACCAH8BgAN/AYEAgAF/AIABgASAAYEAgAGCAYEBgASBAYEDfwKAAH8CgQWAAoAEgAKBBoACfwSBAoADgQKBBIADgAKAA4EHgQOAAIEDgQOCA4ABggOBAYEDfwKBA4IEgAN/BYIDfwKABH8DgASAAIEEfwiBBIACfwR/BH8EgAJ/BX8AfwWABIAFfwSABYAEgQV/AIEFgAh+BYABfwWBA4AFgQN/BoAEfwZ/An8GgQCABn8AgAaABIAGgQh/B4AFfweBA4AHgAKAB4ECgQeAA4EHgQCACIACgAiBA4EIgAKBCIEEggiAA4IIgQOACH8IgQh/AYAJgAOACX8EgAmBA4EJgAWBCX8DfwmABIAKfwGACoAEfwp/AX8KgAN+CoAAfwqBAH8LgASAC4ACfwuBAIALgQh/DIAFfwyBAYAMgAGADIEBgA2ACIENgAKADn8DgA6AA4EOfwCBDoABgA+AA4IBgAKCAYEEggCAA4IAgQODAIAAgQGCAYEAggKCAIIAggCDAYMAgwOAAIMEfwGCAX4BgQF/AIIEfgCCAX4AgQF+AIMEfQCDAn4BgAF+AIAEfQCAA38BfwN+AX8BfgB/A34AfgN9AH4AgAF+A38BfgR/AH4DgAB+A38AfQCBAX8EgQF+BIEAfgSBAH0EgQB8BIIAfAKCAX8CggB/AYMAfwSDAH4CfwOACH8IgAiBCoAIfgyAAH4MgQN+DYADfg2BAn8NgAJ9DYAEfQ2BAXwNgQR8DoEEfA6AAX0OgQB7DoEEfA6CAXsOggN7D4EAew+CAnwPgQN6D4IBgQuAA4EMgAOADH8AgQx/AIIMgAGCDH8Egg2AAIINfwSDDYACgw1/AoQNfwKEDYACgw5/AoQOfwKEDoAAhQ5/AYUOfgSFD38ChQ9+BIYPfwOHD34DgA2BBIAOgQCBDoECgA6CAYEOggKAD4IEgA+DBIEPggSBD4MAgQ+EAYAQgwOBEIMEgRCEAIAQhAOBEIUCgRGFA4ANfwR/DX8AgA1+AH8OfwOADn4Dfw5+BH8OfQR/D34Cfw99AIAPfgSAD30Bfg99An8PfAF+D3wCfhB8A38QfAR/EH0CfxB7AH4QewB+EXsAgBCABIARgAGAEoAEgBOAAngQgQl4EIIKeBCACXgQgwt4EYELeBGCCngPgQx4EYMNeBGADngSgg15D4ANeQ+BCnkPggt5D4MJeRCACnkQgwp5EIQOeRGADnkRgwp5EYQKeRGBCnkSgAp5EoELeRKCDXkSgwp5D4QNeg+AC3oPgQp6D4MLeg+EDnoQfwx6EIQNehCADXoRhA56EYAJehGDCnoSgAt6EoMJehKBCnoSggt7D4AMew+DDnsPhAl7EH8JexCAC3sQhAl7EX8JexGECXsRgA57EYMKexKACXsSgw17EoIMexKBDXsQgwp8D4IMfA+ADnwPgwt8EIAOfBCDDXwQhA18EYALfBGDCXwRhAt8EYENfBGCDXwSgQ18EoIKfBCBCnwQggt9EIEKfRCDCn0RgQ19EYILfRGDDIMQfgyEEH4OhBB9CYQQfwuEEIALhBF+CYQRfw2EEYANhA9+DYQPfwuEEX0LhBJ+DYQSfw2FD30JhQ+ADoUQfAmFEH0OhRCACYURfAmFEX0NhRGAC4URfgqFEX8KhRJ9CoUSfgqFEn8OhRKADYUQgQqGD30Mhg9+CoYPgAuGD3wLhhB8CYYQgQ2GEIAJhhGBDYYRfA2GEX0NhhGADYYSfQ2GEoAKhhJ+CYYSfw6HD30Lhw9/DIcPgAyHD3wMhxB8C4cQgA2HEIEMhxF8DIcRgQuHEX0JhxGACYcSfQyHEoALhxJ+DYcSfwuID34KiA9/C4gPfQ6ID4AJiBB9C4gQgAqIEHwLiBF8DIgRfQqIEYANiBJ9CogSfgqIEn8KiBKADogRfg2IEH4LiBB/CYgRfwuJEH0LiRB+C4kQfw2JEIAOiRF+CYkRfw2JEYALfxKFDH8Shg1/E4UNfxOGDn8ShAl/EocLgBGFC4ARhg6AEoUKgBKGCoAShwmAEoQKgBOECoAThQuAE4cJgBOGC4AUhQqAEYQKgBGHDIASgwqAEogJgBSGDIAUhwyAE4gJgBODDIAUhAyBEYYMgRGEDoERhwyBEoMJgRKEDYEShwmBEogMgROECoEThwuBE4gJgRSEDIEUhQ2BFIYJgRSHDoETgwuCEYUMghGGDYIRhAmCEYcJghKEC4ISiAmCEoMKghODCoIThAuCE4cJghSEC4IUhguCFIcMghSFCYIShwmCE4gJgxGEDYMRhQmDEYYJgxGHC4MShAqDEocJgxKICYMTgw6DE4QLgxOICoMThwmDFIQKgxSFDYMUhg6DEoUKgxKGCYMThQuDE4YJhBKFDoQThQuEE4YKfBJ7DHwRegl8EnoJfBJ8DnwTewp9EXsJfRF6C30RfA59EnkKfRJ6C30SfAp9En0OfRN6Cn0Tewt9E3wOfRF5Dn0RfQ19E3kMfRN9CX4Regx+EXwOfhF5Dn4RfQ1+EnkJfhJ9DX4TfAp+E30KfhN6CX4Tewl+FHsLfhN5Cn4UfA5+FHoJfxB6C38Reg5/EXwLfxF9CX8ReQt/EnkKfxJ9DH8TeQt/E30LfxN6CX8TfAp/FHsOfxR8Cn8Rewp/E3sNgBF6DIARewuAEXwJgBF5C4ARfQmAEnkKgBJ6CYASfA2AEn0KgBN6CoATfAmAE3sLgBJ7DYESewt9FIANfhSACn4Ufwp+FIEMfhSCDX4TgA5+FX8NfhWACn4VgQ1+FYIJfhN/DX4TgQ1+E4ILfhR+DX4Ugwt/E38LfxOADn8TgQt/E4IMfxR+DH8Ufwl/FIMLfxSCCn8Vfg5/FX8OfxWCCn8Vgwp/FYAMfxWBCX8WgA5/EoANfxKBC38Tgwp/FoEJgBJ/DoASgQyAE38KgBOBCYATgg2AE34JgBR+C4AUgw2AFX8JgBWCC4AVgwmAFYAJgBWBC4AWfwqAFoAMgBaBDoAWgguAFX4OgBKCDYESgA2BE38NgROAC4ETgQ2BE4IJgRN+DYEUfg2BFIMKgRV/CoEVggmBFYALgRWBDYEWgA2BFoENgRKBCoEUfwqBFIINghOAC4ITgQuCE38MghOCCYIUfw6CFIINghSDCYIUfgqCFX8OghWADYIVggmCFYELghSACoIUgQ2DFIALgxSBC4MUgguDFYAKgxWBDnsRfg17En0NexJ+DnsRfQx7En8LexB+C3sRfAp7EnwKexN9C3sTfgp8EH4OfBB/DXwRfAx8EX0OfBF/CXwSgAp8En8OfBN+DnwQfQt8En0KfBN9DHwTfwl9EH4NfRB9DX0Qfwl9EX8KfRGADX0SgAl9En8LfRN+Cn0Tfw1+EH4OfhF/C34RgAx+EnwJfhKAC34Sfw1+E34OfhB/Cn4Rfgp+En4LfxF+DH8SfguCEoEMghKCDoIRgQuCEYINghGDDIMRgguDEYMLgxGBCYMSgAyDEoEKgxKDC4MTgQ2DE4IJgxGAC4QQggyEEYEKhBGCDYQRgwuEEYQNhBKADYQShAqEE4AJhBOBCoQTgwmEE4QKhBOCDYQUggqFEYEOhRGCC4URgw6FEYQLhRKECYUTgAuFE4ENhRODCYUTgg2FEoEKhRKDCoUSgg2GEYINhhKBC4YSgg2GEoMLhhOCDQ=="},"willow":{"p":[[2759180,0],[7228720,0],[4862494,0],[3679252,0],[6177064,0],[8048968,1],[5018656,1],[8704328,1],[7323448,1],[5940776,1],[10084444,1],[11858032,1]],"d":"fwB/AH8AgAB/AIEAgAB/AYAAgAKAAIECgQB/A4EAgASBAIECfwF/BH8BgAN/AYEAgAF/A4ABgAOAAYEAgQGAA4EBgQGBAX8CggF/AoIBgAOCAYEBfwKAAX8CgQOAAn8AgAKAA4ACgQOBAn8EgQKAAYECgQOCAn8EggKAAIICgQJ/A4ADfwOBBIADgAKAA4EEgAN/A4ADggGBA38EgQOAAIEDgQGBA4IDggOAAoIDgQJ/BIADfwSBBIAEgACABIECgAR/AoAEggGBBH8AgQSABIEEgQSBBIICggSAAYIEgQJ/BYACfwWBAoAFgAOABYEBgAV/BIAFggCBBX8AgQWABIEFgQCBBYIBggWAAoIFgQB/BoAEgAZ/AIAGgAOABoECgQZ/AIEGgASBBoEAggaABH8GfwJ/BoEDfwd/BH8HgAR/B4EBgAd/AoAHgASAB4EEgQd/BIEHgAKBB4EAfwh/A38IgAJ/CIEEgAh/AIAIgAOACIEAgQh/AYEIgASBCIEDfwl/AH8JgASACX8AgAmAA38KfwN/CoAEgAp/AYAKgAN/CoEBgAqBA38LgAGAC38AgAuABIALgQCBC4ADfwyABIAMfwKADIACgAyBAoEMgAF/DYACgA2AA4ANfwOADYEEgQ2AA4AOgAOCAIABgwCAAIEBggKBAIICggCCAIIAgwKDAIMEgAGCBIAAggOAAIMDfwGCAn4BgQJ/AIIDfgCCA34AgwN+AYACfgCAAX0AgAF+AX8CfgB/AH0AfgCAAX4BfwF+A38AfgF/AH0BgQF+AIAAfgOBAH4CgQB9AoEAfAOCAH8AgwB+AIENgQCCDYABgg2BA4EOgASBDoEEgg6AA4IOgQCDDoACgw6BAIMPgASDD4EChA+BAYQPgAOFD4EEhRCBAIAOgQGADoIBgQ6CBIAPgQKAD4IDgQ+BBIEPggKAD4MDgQ+DBIIPggSCD4MDgg+EAIIQhAKCEIMEgxCEAoIQhQODEIUCgxGFAYMRhgR/DYEAfw6AAX8OgQF/DoIBfw+BA38PggB/D4MAfg+DAH4PhAF+EIMBfhCEBH8QgwR/EIQBfhCFAH4QhgB9EIYEfRCHBH4OgAF+DoEAfg+AAn4PgQN9D4ACfQ+BAnwPgQN8D4ADew+BBHwQgQB8EIIBexCBAHsQggR7EYEEfw1/AH8OfwOADn8Cfg5/BH4OfgR/Dn4Bfg9/AX4PfgN/D38AfQ9+AnwPfgN9D30CfRB9AH0QfgJ8EH0BexB9AXsQfAOADn4EgA9+AIAPfwSAD30AgA98AIAQfQKAEHwDgBB7AoARewKAEXoEgBF5BIENfwGBDn8Egg5/AoEOfgKCDn4Cgw5+BIIPfgKCD38Egw9+AoMPfQCED30AhBB9BIQQfAR7EX8FexGABnsQgAd7EH8HexF+BXsRggV7En4IexJ/B3sSgAh7EoEJexKCBnwQfgp8EH8FfBCABnwQgwV8EX0GfBF+CHwRfwh8EYAJfBGBBnwRggl8EYMKfBJ9BnwSfgl8En8FfBKACnwSgQl8EoIKfBKDCnwPfwZ8E38KfBOACnwTgQp9D38IfQ+CBX0QfwZ9EIAFfRCBBn0Qgwl9EIIGfRF8Bn0RfQZ9EYMFfRGEBX0RfgZ9EYIGfRJ9CX0Sfgl9EoIFfRKDCn0Sfwl9EoEGfRKABX0Tfgl9E4AJfROBCX0TggZ9EHwGfRCEBX0ShAl9EnwHfRN/CX0TgwV+D4IJfg99CX4QfAZ+EH0HfhB+CH4QggV+EXwHfhF9B34Rgwp+EYQFfhJ8Bn4SfQd+EoMKfhKEBX4Sfgl+EoIJfhN9CX4TfgZ+E38KfhOACX4TgQp+E4IKfhODBX4RhQd+EXsFfhJ7BX4UgAh/D4AKfw99CX8Pfgp/D3wFfxB8CX8QfQh/EHsIfxF7B38RfAZ/EYQJfxGFCH8SewV/EnwGfxKEBX8ShQp/EoMKfxJ9B38TfgV/E4IKfxODCn8ThAZ/E38JfxOABX8TgQl/FH8JfxSACH8UgQZ/EIUHfxN8CX8TfQqAD4AHgA+ECYAQgwmAEIQFgBF8CoARhAmAEYUGgBJ7CoASfAaAEoQHgBKFCoASfQqAEoMFgBN8CYATfQeAE34FgBOCCoATgwqAE38JgBOABoATgQWAFH4JgBR/CoAUgAqAFIEIgBSCBYAThAiAEIUJgQ9/CoEPgAmBD30IgQ9+CYEPfAmBD4QHgRB8BoEQfQmBEIMJgRCEBYEQhQeBEXwKgRGECYEReweBEnwHgRKECYESewaBEn0JgRKDBYEShQiBE3wIgRN9CIETfgmBE4IJgRODCYETfweBE4AKgROBBoEUfwiBFIAKgRSBCYEQewmBEYUJgROEBoIPgAmCD4EFgg99B4IQfQeCEHwHghF7BoIRfAqCEX0KghGDCYIRhAaCEYUFghJ8CYISfQqCEoQJghKFBoISgwaCEn4FghN+BoITfwWCE4IJghODBoITgAaCE4EKghB+CYIQggmCEoIFghN9CIMPfwmDD4IGgxB8CoMQfQeDEH4FgxCCBoMQgweDEXwHgxF9BYMRgwmDEYQKgxJ8B4MSfQqDEoMHgxKEBoMSfgqDEoIFgxN+CYMTfwqDE4AGgxOBCYMTggiDD4MKgxB/BYMQgAaDEIEGgxF+CYMSfwqDEoAFgxKBBYMRggqED38GhBB/BYQQgAaEEIEIhBCCB4QQgwmEEH4JhBF9CoQRfgeEEX8KhBGABYQRgQaEEYIKhBGDBYQSfQiEEn4HhBJ/CYQSgAqEEoEGhBKCBoQSgwaEE38FhBOACYUQfwaFEIAHhRF/CYURgAWFEYEIhRGCB4URfgiFEn4KhRKAB4USgQmFEoIIhRJ/B3kPggZ5D4AIeQ+BB3kPgwV5EIAJeRCDCXkQggd6D4IGeg+DCnoPgAh6D4EJeg+ECXoQgAV6EIEHehCCCnoQgwh6DoEHeg6CBXoOgwp6D38JehGABnoRgQl6EYIIehGDBnsOgAp7DoEHew6CCnsOgwl7D38Hew+ACHsPgwZ7D4QFexCDBnsQhAl7EYMFew6EBnsPhQl7EIUHexGEBXwOgAZ8DoEIfA6CBnwOgwd8Dn8JfA+ECXwPhQh8EIQFfBGEBnwOhAZ8EIUIfQ2CCH0OgAV9DoIFfQ6DCn0Ofwp9DoQHfQ+EBX0PhQV9EIUKfRF/Bn0RgAh9EYEHfQ6BBX4Oggp+DoMJfg6EB34PhQV+EH8KfhF/B34RgAp+EYEIfhGCCX4QgAp/DoMJfw+ECn8QfwZ/EIAJfxGABX8RgQl/EYIJfxGDCn8QgQl/EIIGgBCABoAQgQqAEIIFgBGCBoAQfwWAEH4FgRB+CoEQfwmBEIAKgRF9CIERfgeBEX8IgQ59CYEQgQaCDn0Jgg98BoIPewaCEIAKghCBCIIRfgmCEX8FghGACIIOfAaCEHsKgw59CYMOfwiDDnwJgw98B4MPewWDEHsIgxGABoMRgQmDEX8Ggw1+BYQOfQeEDn4HhA5/CoQOgAmEDnwJhA97CYQPfAiED4IKhBB7BYQRfAqFDn0GhQ5+B4UOfweFDoAKhQ58CYUPewaFD4AKhQ98BoUQfAmFEXwGhRF9CoUPfQaFEHsGhRB9BYYOfQiGDn4Fhg98CoYPfQWGD34Ihg9/CYYPgAWGD4EJhhB9CoYQfgaGEH8JhhCABYYQfAeGEX4HhhF/CYYRgAmHD34Ihw9/B4cPgAqHD30JhxB+CYcQfwp9D4MIfg6FCX4Phgh+EIEFfw6FCn8OhAZ/D4UGfw+GCn8QhgiADoMJgA6EBYAOhQaADoYFgA+FBoAPhgqAEIYJgBGBCIARgweAEYYFgQ6DCoEOhAeBDoUGgQ+FBoEPhgWBEIYGgRGBB4ERggqBEYMIgg6DB4IOhAmCDoIGgg+FBoIPhgiCEYIIgg6FB4IQhgmDDoMIgw+EB4MPhQp9D3wFfQ97CX0Qewd+DnwFfg59CH4PfAl+D3sKfhB7Cn4RfgV+DnsGfg96B34Qegl/DnsGfw58B38Pewd/D3oKfxB6B38Qfgp/EX4JfxF/B38OfQp/EX0KgA57BoAOfAaADn0GgA56CYAPegWAD3sFgBB6CoARfgWAEX0JgA95BYARfwmBDnsFgQ58CYEPegeBD3sJgRB6BYIOewmCD3oFghB/BYIQegd9FH8JfRSBCH0UgAh9FIIIfhKAB34SgQh+En8IfhR+Bn4UfwV+FIEJfhSCCX4Ugwl+FX8FfhWABn4VgQh/En8HfxKBCn8Sfgp/EoIGfxR+Bn8Ugwp/FH0FfxSCBX8VfwV/FYAIfxKACn8Vfgh/FYIIgBJ/CIASgAaAEoEFgBKCBYASfgqAFIMGgBV/BYAVgAWAFYEKgBWCB4AUfQiAFX4FgRJ+CIESfwmBEoAJgRKBB4ESggqBFH0JgRR+BYEUgwiBFIIFgRV+BYEVfwWBFYAIgRWBB4EVggqCEn8JghKACYISgQqCFH0GghR+CYIUggaCFIAFghSBCoIVgAaCFYEGghSDCIIUfwaDE4MJgxR/BoMUgQqDFIIJgxSDB4MUfgWDFIAGggyABoILgAiCCoAGggiACYIHgAqEDYAHhAyABYQLgQqFC4EKhQqBCYUJgQWFCYAFhAiABYQHgAqGEIEHhQ6BCIUNgQWFDIEIhguBBYYKgQaGCYEKhA2BCIQJgQeECIEIhAeBCoUGgQWFBYEKhQSBCoMNgQeDDIEGgwuBB4IKgQaCCYEKggiBCIIHgQaDB4EKgwaBCoMFgQqCDIEKgguBCIELgQmBCoEKggaBBYIMggeDC4IKgg2CCIMMggiDCoIIgwmCBoIIggWCB4IKggaCCoQPgwqEDoMFgw2DB4QNhAiEDIQIhAuEBoQKgwaECYMFhAiDCYMIgwmDB4MFhAeDCoQGgwuEBoQLgwyDCIMLgwuDCoMKgRCCBYEMgQWBCYIJgQiCCoEGggaDDoQIggyDCYILgwaCCoQJgwqEBYMJhAaDCIQLgweEC4INhAWCDIQGgguEBYENgwqBDIMGggqDCIIJgwWBB4IJgQaDB4IFgwuCDYUKggyFB4ILhQiCCoUHgQmFCoEIhQWCB4UIggaFCoIFhQqBDYQFgQuECoEKhAuBDIQJgQmEB4EIhAqBB4QGgQaECoENhQWBDIUIgAuFCoAKhQiBCoUIgQeFB4EGhQaABYUKgA2DCYAMgwuADYQKgAyECn8NhAiAC4QKgAqEB4AJhAp/DoYIfw2GBYANhgWADIYFgAuGCH8KhQp/CYUKfw2FCn8MhQh/DIQJfwuEBn8KhAV/CYQKfwiECH8HhQV/BoUGfwWEBX8EhAt+DIUKfg2DBn4Mgwd+DIQFfwmDCH8Igwt+CIMKfg2ECn8KgwV+CYMJfgeDB34Ggwt9DoUHfQ2FBX0MhQZ8DoUHfQ6GBX0Mhgh9C4UFfQqFCnwJhQt9DIQGfQyDCX0Lgwt/DIEJfgyBC34LgQp8DYQFewyECHwPgwl7DYMIewyDBXsLhAV8C4QIfAqEBnwJgwp8CIMKfQyCCX4Lggp9CoIJfQmCBn0Iggt7D4IJfA2DCXwMggh8C4IGewqCB3sJggh7CIIGfAiCCHwHgwt+DYEHfQuBCH0KgQl+CYEGfgiBC3oNggZ6DIIJeguCC3wNgQV8DIEGfQyBCX0JgQp9CIEGfAeBBX0GgQt9BYELfA2ABn0JgAp8CIALew2BCXwLgQp8CoELew2ACnsMgAV7C4AKewx/C30Nfwh8DH8KfAyABX0LgAh9CoAHfQiAC3sOfwd6Dn8Jeg1/B3oMfwp7C38Iewp/CHsIfwt6CH8Kewl/CHoHfwV7B38IewZ/BnsFfwt8DX8IfQx/C3sPfgl8Dn4KfA1+CXwMfgl8C34Lfg1+BX0Nfgl9DH4GfQt+Cn0OfQh9DX0FfA19CnwMfQp8D30GfA98CXwOfAh8DXwFew18B3sMfQh8C30GfAp9CXwJfQl8CHwFewd8BXsGfAp9Dn4Jfgp+Bn4JfgZ9CH4KfBB8B3sOfAZ8DHwJfAt8CnwQewh9DXwHfQx8BX0LfAt/DX4Jfwx+Cn4MfQt+DX0HfQx9CH0LfQl9Cn0Gfgp9BX4JfQp+CH0Lfgd9C34NfAZ+CnwKfw19CX4Mfgl/C34Jfwp+Cn8Jfgp/CH4Kfwx9B38LfQd/Cn0Ifwp8CX8JfAV+CXwHfgh8BX8HfAd/B30LfwZ9C38NfAV/DHwHfwt7CH8KewZ/CXsFfwh8Bn8NewaADXsFgAx7B38MewV/CHsLgA18CoAMfAl/C3wFgAt8CYAKfAqACXwKgAh8CoAHfAaABnwGfwZ8CX8FfAuABXwKgAx9B4ALfQqADX4IgAx+CoELfgqBDXwHgQx8B4ELfAiBCnwKgQp7CIAJewiACHsFgg17CoINeguCDnoKggx6CoILegqDDnsHgw17B4IKewmCCXsLggt8BoIKfAiCCXwIggh8BoEIfAeBB3wFgQZ8C4ENfQmBDX4KgQx+BYIMfgaCC34Kggp+B4IJfgqCDX0Kggx9CoILfQeCCn0Kggl9CoMNfQWDDH0Fgwt9C4MLfAqEDXwIgwx8BYMKfAaDCXwGgwh8CIQIfAqEB3wLgg1+CIMLfgWDCn4Hgwl+CoQNfgaEDH4HhQx+BoULfgqFCn4KhA9+B4QLfguFDX8JhQx/BYQKfgWECX4KhAl/CoQIfwuGDn8Ghg1+B4YMfguDDX8Fgg1/BYIMfwqCC38JgwqAB4MJgAmDCIAGgwh/CYMHfwuCB38KhQ9/B4UNgAeGDYAKhgyACoYLgAmGC38Jhgp/C4UMgAWFC4AIhQqAB4UIgAiFB4AIhQaACoUFgAo="}};
-  var ANGIN = { value: 0 }, POHON_GEO = {}, POHON_MAT = {};
+  var ANGIN = { value: 0 }, ANGIN_KUAT = { value: 1 }, POHON_GEO = {}, POHON_MAT = {};
   function pohonVoxel(nama) {   // isi voxel -> daftar {x,y,z,warna,jenis}
     var d = POHON_DATA[nama === 'pinusSalju' ? 'pinus' : nama], b = atob(d.d), l = [], i, c;
     for (i = 0; i < b.length; i += 4) { c = d.p[b.charCodeAt(i + 3)]; l.push([b.charCodeAt(i) - 128, b.charCodeAt(i + 1), b.charCodeAt(i + 2) - 128, c[0], c[1]]); }
@@ -5691,8 +5746,8 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     var k = cahaya ? 'c' : (nama === 'ungu' ? 'u' : 'd'); if (POHON_MAT[k]) return POHON_MAT[k];
     var m = cahaya ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true, emissive: k === 'u' ? 0x220844 : 0x000000 });
     m.onBeforeCompile = function (sh) {   // daun bergetar tertiup angin
-      sh.uniforms.uAngin = ANGIN;
-      sh.vertexShader = 'attribute float goyang;\nuniform float uAngin;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat fa = uAngin * 2.4 + instanceMatrix[3][0] * 0.28 + instanceMatrix[3][2] * 0.22 + position.y * 0.2 + position.x * 0.15;\ntransformed.x += sin(fa) * 0.22 * goyang; transformed.z += cos(fa * 0.87) * 0.22 * goyang; transformed.y += sin(fa * 1.4) * 0.1 * goyang;\nif (goyang > 2.0) transformed.y += sin(uAngin * 1.6 + position.x * 0.5 + position.z * 0.7) * 1.6;\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\nvJarak = -mvPosition.z;');
+      sh.uniforms.uAngin = ANGIN; sh.uniforms.uKuat = ANGIN_KUAT;
+      sh.vertexShader = 'attribute float goyang;\nuniform float uAngin;\nuniform float uKuat;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat fa = uAngin * 2.4 + instanceMatrix[3][0] * 0.28 + instanceMatrix[3][2] * 0.22 + position.y * 0.2 + position.x * 0.15;\ntransformed.x += sin(fa) * 0.22 * uKuat * goyang; transformed.z += cos(fa * 0.87) * 0.22 * uKuat * goyang; transformed.y += sin(fa * 1.4) * 0.1 * goyang;\nif (goyang > 2.0) transformed.y += sin(uAngin * 1.6 + position.x * 0.5 + position.z * 0.7) * 1.6;\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\nvJarak = -mvPosition.z;');
       sh.vertexShader = 'varying float vJarak;\n' + sh.vertexShader;
       // daun yang menutupi kamera dibuat tembus supaya karakter tetap kelihatan
       sh.fragmentShader = 'varying float vJarak;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\nif (vJarak < 7.5 && (vJarak < 6.0 || mod(gl_FragCoord.x + gl_FragCoord.y, 2.0) < 1.0)) discard;');
@@ -6558,19 +6613,45 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     gm.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     gm.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     gm.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); atlasTex = atlasTex || buatAtlas();
-    tanahMesh = new THREE.Mesh(gm, new THREE.MeshLambertMaterial({ vertexColors: true, map: atlasTex })); tanahMesh.frustumCulled = false; scene.add(tanahMesh);
+    tanahMesh = new THREE.Mesh(gm, new THREE.MeshLambertMaterial({ vertexColors: true, map: atlasTex })); tanahMesh.material.onBeforeCompile = buihPantai; tanahMesh.frustumCulled = false; scene.add(tanahMesh);
     var cvO = document.createElement('canvas'); cvO.width = cvO.height = 256; var cxO = cvO.getContext('2d'), oi, ox_, oy_, ol, od;
     cxO.strokeStyle = 'rgba(255,255,255,0.85)'; cxO.lineWidth = 2; cxO.lineCap = 'round';
     for (oi = 0; oi < 15; oi++) { ox_ = Math.random() * 256; oy_ = Math.random() * 256; ol = 26 + Math.random() * 34;
       for (od = -1; od <= 1; od++) for (var oe = -1; oe <= 1; oe++) { cxO.beginPath(); cxO.moveTo(ox_ + od * 256, oy_ + oe * 256); cxO.quadraticCurveTo(ox_ + ol / 2 + od * 256, oy_ - 7 + oe * 256, ox_ + ol + od * 256, oy_ + oe * 256); cxO.stroke(); } }
     omb1 = new THREE.CanvasTexture(cvO); omb1.wrapS = omb1.wrapT = THREE.RepeatWrapping; omb1.repeat.set(40, 40); omb2 = omb1.clone(); omb2.needsUpdate = true; omb2.repeat.set(27, 27);
-    laut = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), new THREE.MeshLambertMaterial({ color: 0x1c68b0, transparent: true, opacity: 0.88, emissive: 0x06223e, side: THREE.DoubleSide })); laut.rotation.x = -Math.PI / 2; laut.position.y = SL; laut.frustumCulled = false; scene.add(laut);
+    laut = new THREE.Mesh(bidangLaut(), new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, transparent: true, emissive: 0x041a30, side: THREE.DoubleSide })); laut.rotation.x = -Math.PI / 2; laut.position.y = SL; laut.frustumCulled = false; scene.add(laut);
     [[omb1, 0.5, 0.03], [omb2, 0.35, 0.05]].forEach(function (a) { var ml = new THREE.Mesh(laut.geometry, new THREE.MeshBasicMaterial({ map: a[0], transparent: true, opacity: a[1], depthWrite: false })); ml.position.z = a[2]; ml.frustumCulled = false; laut.add(ml); });
   }
-  var laut = null, omb1 = null, omb2 = null;
+  var laut = null, omb1 = null, omb2 = null, BUIH = { value: 0 };
+  function buihPantai(sh) {   // garis buih yang maju-mundur di tempat tanah bertemu air laut
+    sh.uniforms.uBuih = BUIH;
+    sh.vertexShader = 'varying vec3 vDunia;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvDunia = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'varying vec3 vDunia;\nuniform float uBuih;\n' + sh.fragmentShader.replace('#include <fog_fragment>',
+      'float naik = 0.09 * sin(uBuih * 1.3 + vDunia.x * 0.11 + vDunia.z * 0.07);\nfloat tb = vDunia.y - (' + (SL + 0.06).toFixed(2) + ' + naik);\n' +
+      'float busa = smoothstep(-0.2, -0.04, tb) * (1.0 - smoothstep(0.02, 0.12, tb));\nbusa *= 0.7 + 0.3 * sin(vDunia.x * 1.7 + uBuih) * sin(vDunia.z * 1.9 - uBuih * 0.8);\n' +
+      'gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0, 1.0, 1.0), clamp(busa * 1.3, 0.0, 1.0));\n#include <fog_fragment>');
+  }
+  var SUMBU_LAUT = (function () { var a = [], v; for (v = -120; v <= 120; v += 6) a.push(v); [140, 170, 220, 300, 450, 800].forEach(function (q) { a.push(q); a.unshift(-q); }); return a; })(), lautKunci = '';
+  function bidangLaut() {   // permukaan laut berpetak rapat di sekitar pemain supaya warnanya bisa mengikuti kedalaman
+    var n = SUMBU_LAUT.length, pos = [], uv = [], nor = [], idx = [], i, j, g = new THREE.BufferGeometry();
+    for (j = 0; j < n; j++) for (i = 0; i < n; i++) { var x = SUMBU_LAUT[i], y = SUMBU_LAUT[j]; pos.push(x, y, 0); nor.push(0, 0, 1); uv.push(x / 1600 + 0.5, y / 1600 + 0.5); }
+    for (j = 0; j < n - 1; j++) for (i = 0; i < n - 1; i++) { var a = j * n + i; idx.push(a, a + 1, a + n, a + 1, a + n + 1, a + n); }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * n * 4), 4)); g.setIndex(idx); return g;
+  }
+  function warnaiLaut(px, pz) {   // bening kehijauan di pinggir, biru di tengah, biru gelap di laut dalam
+    var kunci = px + ',' + pz + ',' + dunSeed; if (kunci === lautKunci) return; lautKunci = kunci;
+    var c = laut.geometry.attributes.color, n = SUMBU_LAUT.length, i, j, k = 0;
+    for (j = 0; j < n; j++) for (i = 0; i < n; i++, k++) {
+      var d = Math.max(0, -sdPulau(px + SUMBU_LAUT[i], pz - SUMBU_LAUT[j])), t = halus(5, 70, d), u = halus(60, 220, d);
+      var al = 0.42 + 0.43 * t + 0.12 * u; al += (0.96 - al) * halus(50, 80, Math.max(Math.abs(SUMBU_LAUT[i]), Math.abs(SUMBU_LAUT[j])));   // di luar petak tanah dibuat pekat supaya tepinya tidak kelihatan
+      c.setXYZW(k, 0.2 + (0.09 - 0.2) * t + (0.02 - 0.09) * u, 0.66 + (0.42 - 0.66) * t + (0.13 - 0.42) * u, 0.7 + (0.71 - 0.7) * t + (0.36 - 0.71) * u, al);
+    }
+    c.needsUpdate = true;
+  }
   function gerakOmbak() {   // garis ombak tipis bergeser pelan; tetap menempel pada dunia walau lautan mengikuti pemain
-    if (!omb1) return;
-    omb1.offset.set(40 * P.x / 1600 + waktu * 0.011, -40 * P.z / 1600 + waktu * 0.006); omb2.offset.set(27 * P.x / 1600 - waktu * 0.008, -27 * P.z / 1600 + waktu * 0.009);
+    BUIH.value = waktu; if (!omb1) return;
+    var x = laut.position.x, z = laut.position.z; omb1.offset.set(40 * x / 1600 + waktu * 0.011, -40 * z / 1600 + waktu * 0.006); omb2.offset.set(27 * x / 1600 - waktu * 0.008, -27 * z / 1600 + waktu * 0.009);
   }
   var HG = new Float32Array((SPAN + 1) * (SPAN + 1));
   function warnaiTanah(px, pz) {
@@ -6596,12 +6677,15 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
         r += (0.46 - r) * tr; g += (0.45 - g) * tr; b += (0.48 - b) * tr;
         r += (0.95 - r) * tsal; g += (0.97 - g) * tsal; b += (1 - b) * tsal;
         pasir = 1 - halus(SL + 0.5, SL + 1.9, tinggi); if (pasir > 0) { r += (0.87 - r) * pasir; g += (0.79 - g) * pasir; b += (0.53 - b) * pasir; }
+        if (tinggi < SL) { var dl_ = halus(0.8, 7, SL - tinggi); r += (0.08 - r) * dl_; g += (0.26 - g) * dl_; b += (0.34 - b) * dl_; }
       }
       var tl = kt ? 3 : (TILE_BIOM[bmC] || 0), tk, pi_ = gi & 1, pj_ = gj & 1, fu = nilai2(gi >> 1, (gj >> 1) + 5000) < 0.5, fv = nilai2((gi >> 1) + 9000, gj >> 1) < 0.5, cn = [0, 0, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1], su, sv, w6;
       if (!kt) { if (tsal > 0.5) tl = 2; else if (tr > 0.6) tl = 3; if (pasir > 0.5) tl = 1; }
       tk = TILE_K[tl]; r *= tk; g *= tk; b *= tk;
       for (var v = 0; v < 6; v++) {
-        arr[q++] = r; arr[q++] = g; arr[q++] = b;
+        var ax = ix + cn[v * 2], az = iz + cn[v * 2 + 1], ao = 1;
+        if (!kt && ax > 0 && az > 0 && ax < SPAN && az < SPAN) { var cek = (HG[az * W + ax - 1] + HG[az * W + ax + 1] + HG[(az - 1) * W + ax] + HG[(az + 1) * W + ax]) / 4 - HG[az * W + ax]; if (cek > 0) ao = 1 - Math.min(0.26, cek * 0.22); }
+        arr[q++] = r * ao; arr[q++] = g * ao; arr[q++] = b * ao;
         su = (pi_ + cn[v * 2]) / 2; sv = (pj_ + cn[v * 2 + 1]) / 2; if (fu) su = 1 - su; if (fv) sv = 1 - sv;
         ua[uq++] = ((tl & 1) * 256 + 32 + 192 * su) / 512; ua[uq++] = 1 - ((tl >> 1) * 256 + 32 + 192 * sv) / 512;
       }
@@ -6628,7 +6712,9 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     var dekat = bm === 'gua' ? 8 : 18, jauh = (bm === 'gua' ? 46 : 64) * PANDANG[setel.pandang].f * GRAFIK[grafik].jauh * (Math.abs(P.x) < TK && Math.abs(P.z) < TK ? 2 : 1);
     var k = cuaca.k;
     if (k === 'kabut') { dekat = 4; jauh = Math.min(jauh, 40); } else if (k === 'badai') { dekat = 10; jauh *= 0.65; } else if (k === 'hujan') jauh *= 0.85;
-    scene.background.lerp(warnaSuasana(warnaLangit(bm).clone().multiplyScalar(tf), 1), kk); scene.fog.color.lerp(warnaSuasana(warnaKabut(bm).clone().multiplyScalar(tf), 0.85), kk);
+    var pagi = k === 'cerah' && bm !== 'gua' ? Math.max(0, 1 - Math.abs(jam - 6.4) / 1.8) : 0; dekat -= 11 * pagi; jauh *= 1 - 0.22 * pagi;
+    var wk = warnaSuasana(warnaKabut(bm).clone().multiplyScalar(tf), 0.85); if ((k === 'cerah' || k === 'panas') && bm !== 'gua' && !malamKah()) { wk.lerp(WARNA_JAUH, 0.22); if (pagi > 0) wk.lerp(PUTIH_PAGI, pagi * 0.45); }
+    scene.background.lerp(warnaSuasana(warnaLangit(bm).clone().multiplyScalar(tf), 1), kk); scene.fog.color.lerp(wk, kk);
     scene.fog.near += (dekat - scene.fog.near) * kk; scene.fog.far += (jauh - scene.fog.far) * kk;
   }
   function warnaSuasana(c, kuat) {
@@ -6944,7 +7030,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
       if (petaBesar && tuju) { c.strokeStyle = '#a5f3fc'; c.lineWidth = 2; c.beginPath(); c.arc(t[0], t[1], 13, 0, 6.283); c.stroke(); } if (tuju) petaTitik.push({ q: q, t: t });
     });
     NAGA_SS.forEach(function (d, i) {
-      if (waktu < (ssPulih[i] || 0)) return; var q = ssAktif[i] || tempatSS(i); var t = tanda(q.x, q.z, '🐲', petaBesar ? 19 : 17); c.fillStyle = '#facc15'; c.font = 'bold 9px sans-serif'; c.fillText('SS', t[0] + 9, t[1] - 7);
+      var q; if (mabar && mabar.dunia && mabar.jalan) { q = mabar.bosPos && mabar.bosPos['ss' + i]; if (!q || waktu - q.t > 8) return; } else { if (waktu < (ssPulih[i] || 0)) return; q = ssAktif[i] || tempatSS(i); } var t = tanda(q.x, q.z, '🐲', petaBesar ? 19 : 17); c.fillStyle = '#facc15'; c.font = 'bold 9px sans-serif'; c.fillText('SS', t[0] + 9, t[1] - 7);
     });
     SAMAR.forEach(function (d, i) {   // penanda mirip kastil/gunung biasa, dibedakan titik berwarna
       if (waktu < (samarPulih[i] || 0)) return; var q = samarAktif[i] || tempatSamar(i); if (Math.abs(q.x - P.x) > jangkau || Math.abs(q.z - P.z) > jangkau) return;
@@ -7042,7 +7128,6 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
   }
   function luarKota(o) {   // monster tidak boleh masuk kota: dorong ke sisi terdekat di luar tembok
     if (!dg) {
-      var kdx = o.x - KOLAM.x, kdz = o.z - KOLAM.z, kd = Math.hypot(kdx, kdz), kR = KOLAM.r + 4; if (kd < kR) { o.x = KOLAM.x + (kd ? kdx / kd : 1) * kR; o.z = KOLAM.z + (kd ? kdz / kd : 0) * kR; }
       var A = LAHAN_AREA, m4 = 4;   // monster didorong keluar dari lahan rumah
       if (LAHAN.ada && o.x > A.x0 - m4 && o.x < A.x1 + m4 && o.z > A.z0 - m4 && o.z < A.z1 + m4) { var jl = o.x - (A.x0 - m4), jr = A.x1 + m4 - o.x, ja = o.z - (A.z0 - m4), jb = A.z1 + m4 - o.z, mn = Math.min(jl, jr, ja, jb); if (mn === jl) o.x = A.x0 - m4; else if (mn === jr) o.x = A.x1 + m4; else if (mn === ja) o.z = A.z0 - m4; else o.z = A.z1 + m4; }
     }
@@ -7342,7 +7427,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     var pt = dgPortal(g, 0, 5.2, 0x38bdf8, '🚪 Masuk Guild', 'guild-masuk'); g.children.slice(-3).forEach(function (o) { if (!o.isSprite) { o.scale.setScalar(0.75); o.position.y = 1.75; } else { o.scale.set(5, 0.95, 1); o.position.set(0, 7.2, 5.2); } });
     pintuGuild = { x: 0, z: 6, nama: pt.nama, aksi: 'guild-masuk' };
     altarGaca = buatAltarGaca(g, 14, 0, 9); rectPusat(14, 9, 2.4, 2.4);
-    grpKota = g; bangunKolam(g); bangunRumah();
+    grpKota = g; bangunDapurUmum(g); bangunRumah();
     // halaman latihan
     dummy = new THREE.Group(); dummy.position.set(30, 0, -5); g.add(dummy);
     var dm = function (w, h, d, wr, x, y, z) { var m = new THREE.Mesh(geoKotak, bahan(wr)); m.scale.set(w, h, d); m.position.set(x, y, z); dummy.add(m); };
@@ -7988,6 +8073,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
   function buatMonsterDasar(t, bos) {
     if (t.ss != null) return buatNagaSS(t.ss, t.besar);
     if (t.samar) return buatSamar(t.samar, t.ukuran);
+    if (t.laut) return buatBosVox(t.laut === 'ular' ? 'ularLaut' : 'hiu', t.ukuran);
     if (t.vox || /Lizardman/i.test(t.nama)) return buatBosVox('lizard', t.ukuran);
     if (t.model != null) return buatBosBaru(t.model, t.ukuran);
     if (t.mini != null) return buatMiniBaru(t.mini, t.ukuran);
@@ -9356,7 +9442,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     injak: { jarak: 9, tel: 1.0 }, ekor: { jarak: 10, tel: 1.1 },
     napasEs: { jarak: 18, tel: 1.0 }, semburApi: { jarak: 18, tel: 1.0 }, duriBumi: { jarak: 20, tel: 1.0 }
   };
-  var JNAMA = { tentakel: 'Hantaman Tentakel Beruntun', plasma: 'Nafas Plasma', orbAir: 'Bola Samudra', ekorTitan: 'Hantaman Ekor Titan', terkamFenrir: 'Terkaman Fenrir', cakarFenrir: 'Cakar Darah', lolongFenrir: 'Lolong Es Abadi', banting: 'Banting', tembak: 'Tembakan', terjang: 'Terjangan', panggil: 'Panggil Pasukan', hujan: 'Hujan', ledakan: 'Ledakan', garis: 'Semburan', lompat: 'Terkaman Lompat', teleport: 'Menghilang', pancar: 'Letusan', beruntun: 'Tembakan Beruntun', perisai: 'Perisai Kebal', amuk: 'Amuk', pusaran: 'Pusaran Tarik', lambat: 'Gelombang Pelambat', napasApi: 'Napas Api Neraka', raungan: 'Raungan Kejut', retakan: 'Retakan Tanah', esBeku: 'Pembeku Abadi', duriEs: 'Duri Es', salju: 'Badai Salju', batuPanas: 'Lempar Batu Panas', lavaGaris: 'Semburan Lava', letusMagma: 'Letusan Magma', gempa: 'Gempa Bumi', longsor: 'Longsor Batu', akarTanah: 'Akar Penjerat', badaiPetir: 'Badai Petir', kilat: 'Sambaran Kilat', angin: 'Angin Puyuh', jerit: 'Jeritan Arwah', sedot: 'Sedot Nyawa', arwah: 'Panggil Arwah', tsunami: 'Tsunami', gelembung: 'Gelembung Penjerat', hujanAir: 'Hujan Penyembuh', injak: 'Injakan Raksasa', ekor: 'Sabetan Ekor', napasEs: 'Napas Es Pembeku', semburApi: 'Semburan Api', duriBumi: 'Duri Bumi' };
+  var JNAMA = { lautOmbak: 'Semburan Ombak', lautLilit: 'Lilitan Samudra', lautTerkam: 'Terkaman Hiu Iblis', lautPusaran: 'Pusaran Darah', tentakel: 'Hantaman Tentakel Beruntun', plasma: 'Nafas Plasma', orbAir: 'Bola Samudra', ekorTitan: 'Hantaman Ekor Titan', terkamFenrir: 'Terkaman Fenrir', cakarFenrir: 'Cakar Darah', lolongFenrir: 'Lolong Es Abadi', banting: 'Banting', tembak: 'Tembakan', terjang: 'Terjangan', panggil: 'Panggil Pasukan', hujan: 'Hujan', ledakan: 'Ledakan', garis: 'Semburan', lompat: 'Terkaman Lompat', teleport: 'Menghilang', pancar: 'Letusan', beruntun: 'Tembakan Beruntun', perisai: 'Perisai Kebal', amuk: 'Amuk', pusaran: 'Pusaran Tarik', lambat: 'Gelombang Pelambat', napasApi: 'Napas Api Neraka', raungan: 'Raungan Kejut', retakan: 'Retakan Tanah', esBeku: 'Pembeku Abadi', duriEs: 'Duri Es', salju: 'Badai Salju', batuPanas: 'Lempar Batu Panas', lavaGaris: 'Semburan Lava', letusMagma: 'Letusan Magma', gempa: 'Gempa Bumi', longsor: 'Longsor Batu', akarTanah: 'Akar Penjerat', badaiPetir: 'Badai Petir', kilat: 'Sambaran Kilat', angin: 'Angin Puyuh', jerit: 'Jeritan Arwah', sedot: 'Sedot Nyawa', arwah: 'Panggil Arwah', tsunami: 'Tsunami', gelembung: 'Gelembung Penjerat', hujanAir: 'Hujan Penyembuh', injak: 'Injakan Raksasa', ekor: 'Sabetan Ekor', napasEs: 'Napas Es Pembeku', semburApi: 'Semburan Api', duriBumi: 'Duri Bumi' };
   var JURUS_ANIM = { injak: 1, ekor: 1, napasEs: 1, semburApi: 1, duriBumi: 1 };   // jurus naga dengan animasi sendiri
   var ELEM_JR = { banting: 1, tembak: 1, hujan: 1, ledakan: 1, garis: 1, pancar: 1, beruntun: 1, lambat: 1 };
   var ELEMEN = { hutan: { n: 'Duri', w: 0x7ddf64 }, desa: { n: 'Api', w: 0xffb347 }, gua: { n: 'Batu', w: 0xb388ff }, kastil: { n: 'Baja', w: 0xcbd5e1 }, gurun: { n: 'Meteor', w: 0xffa94d }, rawa: { n: 'Racun', w: 0x9be34a }, salju: { n: 'Es', w: 0xbfefff }, tercemar: { n: 'Kegelapan', w: 0xb44cff } };
@@ -9405,6 +9491,10 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
       case 'napasEs': case 'semburApi': napasNaga(e, aks, dmg, ux, uz); break;
       case 'duriBumi': duriBumiSerang(e, dmg, TGt, ux, uz); break;
       case 'ekor': tunda(0.45, function () { if (e.mati) return; sfx('hantam'); getar(60); gelombang(e.x, e.z, 12, w); partikel(e.x, 0.6, e.z, 24, 0xc9a06a); }); break;
+      case 'lautOmbak': for (i = 0; i < 7; i++) zonaBahaya(e.x + ux * (3 + i * 2.8), e.z + uz * (3 + i * 2.8), 2.6, 0.8 + i * 0.11, dmg, 0x38bdf8, true); break;
+      case 'lautLilit': zonaBahaya(e.x, e.z, 8, 1.2, dmg * 1.2, 0x0ea5e9, true); for (i = 0; i < 6; i++) tunda(i * 0.15, function () { var qx = e.x - TGt.x, qz = e.z - TGt.z, qd = Math.hypot(qx, qz); if (e.mati || TGt.mati || qd < 3) return; tarikTarget(TGt, qx / qd * 0.9, qz / qd * 0.9); }); break;
+      case 'lautTerkam': var lx = TGt.x, lz = TGt.z; zonaBahaya(lx, lz, 4.5, 0.9, dmg * 1.4, 0xff4d4d); tunda(0.9, function () { if (!e.mati && sdPulau(lx, lz) < -4) { e.x = lx; e.z = lz; } }); break;
+      case 'lautPusaran': zonaBahaya(e.x, e.z, 9, 1.0, dmg, 0x7f1d1d); tunda(0.6, function () { if (!e.mati) zonaBahaya(TGt.x, TGt.z, 4, 1.0, dmg, 0x7f1d1d); }); break;
       default: if (KHAS[aks]) khasBos(e, aks, dmg, TGt, ux, uz);
     }
   }
@@ -9548,6 +9638,39 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
   // Lizardman (lincah, berkelompok, bertombak) dan Basilisk (monster biasa yang tebal, bukan bos)
   function tipeLizard() { var t = jenis({ nama: 'Lizardman', warna: '#377a45', bentuk: 'manusia', hp: 300, serangan: 21, kecepatan: 5.4, ukuran: 1.3, serang: 'dekat' }, false); t.rank = 'B'; t.pola = 'terjang'; t.tebal = 1.7; t.vox = 'lizard'; return t; }
   function tipeBasilisk() { var i = BOS_BARU.map(function (b) { return b.nama; }).indexOf('Basilisk'), t = jenis({ nama: 'Basilisk', warna: BOS_BARU[i].warna, bentuk: 'ular', hp: 520, serangan: 24, kecepatan: 3.4, ukuran: 2.0, serang: 'dekat' }, false); t.rank = 'B'; t.model = i; t.tebal = 2.6; return t; }
+  var DARAH_LAUT = 5000, SEL_LAUT = 160, lautAktif = {}, lautPulih = {};
+  var JURUS_LAUT = { ular: ['lautOmbak', 'lautLilit'], hiu: ['lautTerkam', 'lautPusaran'] };
+  function tipeLaut(j) {
+    var u = j === 'ular', t = jenis({ nama: u ? 'Sea Serpent' : 'Demon Shark', warna: u ? '#0f4a6b' : '#5a6a7a', bentuk: 'ular', hp: 3000, serangan: u ? 28 : 32, kecepatan: u ? 4.2 : 4.8, ukuran: 1.5, serang: 'dekat' }, false);
+    t.rank = 'A'; t.laut = j; t.hpTetap = DARAH_LAUT; t.badan = 3.4; t.elem = ELEMEN.hutan; return t;
+  }
+  function tempatLaut(a, b) {   // sarang hewan laut: tetap menurut benih dunia, hanya di laut dalam
+    var h = hash2(a * 31 + 17, b * 47 + 5 + (dunSeed % 997)); if (h % 3) return null;
+    var x = a * SEL_LAUT + ((h >>> 4) % 100) - 50, z = b * SEL_LAUT + ((h >>> 11) % 100) - 50; if (sdPulau(x, z) > -45) return null;
+    return { x: x, z: z, j: (h >>> 19) & 1 ? 'ular' : 'hiu', key: 'laut' + a + ',' + b };
+  }
+  function lautSekitar(x, z, f) { var ca = Math.round(x / SEL_LAUT), cb = Math.round(z / SEL_LAUT), a, b, q; for (a = ca - 1; a <= ca + 1; a++) for (b = cb - 1; b <= cb + 1; b++) { q = tempatLaut(a, b); if (q) f(q); } }
+  function jagaLaut(orang) {
+    if (dg || kol) return;
+    var k, e;
+    for (k in lautAktif) {
+      e = lautAktif[k];
+      if (e.mati) { lautPulih[k] = waktu + 180; delete lautAktif[k]; }
+      else if (musuh.indexOf(e) < 0) delete lautAktif[k];
+      else if (orang.every(function (o) { return jarak(o.x, o.z, e.x, e.z) > 220; })) { lepasModel(e.m.akar); e.bar.remove(); musuh.splice(musuh.indexOf(e), 1); if (tuan()) siarMati(e); delete lautAktif[k]; }
+    }
+    orang.forEach(function (o) {
+      lautSekitar(o.x, o.z, function (q) {
+        if (lautAktif[q.key] || waktu < (lautPulih[q.key] || 0) || jarak(o.x, o.z, q.x, q.z) > 130) return;
+        lautAktif[q.key] = lahirkan(tipeLaut(q.j), q.x, q.z, false, false, { sarang: { x: q.x, z: q.z, leash: 45, key: q.key } });
+      });
+    });
+  }
+  function tikLaut(e, TG, jr, dt) {   // jurus tiap beberapa detik saat bertarung
+    e.cdL = (e.cdL === undefined ? 2 : e.cdL) - dt;
+    if (e.cdL > 0 || e.keadaan !== 'kejar' || jr > 24 || TG.mati || e.pingsan > 0) return;
+    e.cdL = 5.5; var l = JURUS_LAUT[e.t.laut]; jurusBos(e, l[Math.floor(rng() * l.length)]);
+  }
   function pilihKhusus(bm, x, z) {
     if (Math.hypot(x, z) < 330) return null;
     var r = rng(), hidup = function (n) { return musuh.filter(function (q) { return !q.mati && q.t.nama.indexOf(n) >= 0; }).length; };
@@ -9589,6 +9712,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     if (elit) mahkota(m); m.akar.position.set(x, 0, z); scene.add(m.akar);
     var hpAwal = t.hp * hk; if (!bos && !t.bos && !t.samar) hpAwal = Math.max(hpAwal, hpSetara(t) * (t.tebal || 1));
     if (bos && LAPIS_BOS[t.rank]) hpAwal = Math.max(hpAwal, LAPIS_BOS[t.rank] * P.dmg * PUKUL_PER_BAR);
+    if (t.hpTetap) hpAwal = t.hpTetap;
     var e = { t: t, m: m, x: x, z: z, y: 0, vy: 0, hp: hpAwal, hpMax: hpAwal, tj: 0, tjx: 0, tjz: 0, kenaT: false, keadaan: 'patroli', tujuanX: x, tujuanZ: z, tunggu: rnd(0.2, 2), aba: 0, cd: rnd(0.5, 1.5), kx: 0, kz: 0, mati: 0, hadap: 0, lompatT: rng() * 6, bar: dom('div', 'bar-musuh'), gy: 0, sarang: ops && ops.sarang || null, lair: lair, aksi: null, id: ++idMusuh };
     if (bos && t.jurus) { e.aksi = pilihAksi(e); }
     e.bar.innerHTML = '<span class="nama"></span><div class="isi"><div></div></div>'; e.bar.firstChild.textContent = (elit ? '♛ ' : '') + (t.rank ? '[' + t.rank + '] ' : '') + t.nama + (bos ? ' ★' : ''); if (t.samar) e.cd = 0.8;
@@ -10817,10 +10941,12 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
       if ((Math.abs(w[0] - cu) > petak || Math.abs(w[1] - cv) > petak) && Math.max(Math.abs(q.x - x), Math.abs(q.z - z)) <= petak * PETAK_BOS) fn(q);
     }
   }
-  function bosSiap(i) { return waktu >= (bosPulih[i] || 0); }
+  function bosDuniaAda(key) { var b = mabar && mabar.bosPos && mabar.bosPos[key]; return !!b && waktu - b.t < 8; }
+  function bosSiap(i) { if (mabar && mabar.dunia && mabar.jalan) return bosDuniaAda('bos' + i); return waktu >= (bosPulih[i] || 0); }
   // ---------- bos tier S ke atas: berkeliling map; yang bersayap terbang ----------
   var RANK_JELAJAH = ['S', 'SS', 'SSS', 'SPESIAL'];
   function bosKeliling(i) { return !BOS_BARU[i].danau && !BOS_BARU[i].tetap && RANK_JELAJAH.indexOf(rankDari(BOS_BARU[i].nama, true)) >= 0; }
+  function bosLaut(t) { return !!t.laut || (t.model != null && !!BOS_BARU[t.model] && !!BOS_BARU[t.model].danau); }   // penghuni laut
   function bisaTerbang(t) {   // hanya monster bersayap
     if (t.model != null) { var d = BOS_BARU[t.model]; return !!d && (!!d.terbang || /^(es|api|bumi|raja|griffin|phoenix)$/.test(d.voxel || '') || d.nama === 'Wyvern' || d.nama === 'Naga Blok'); }
     if (t.mini != null) return /^(Elit )?(Kelelawar|Gagak|Imp Api)$/.test(t.nama);
@@ -10838,7 +10964,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
   }
   function garisDarat(x0, z0, x1, z1) { for (var k = 1; k <= 10; k++) if (sdPulau(x0 + (x1 - x0) * k / 10, z0 + (z1 - z0) * k / 10) < 8) return false; return true; }
   function tujuanBaru(p) {   // bos darat berkeliling di pulaunya; bos bersayap kadang terbang menyeberang ke pulau lain
-    var n, x, z, a, d, pl = pulauDi(p.x, p.z), kec = BOS_BARU[p.i].kecepatan || 5;
+    var n, x, z, a, d, pl = pulauDi(p.x, p.z), kec = p.kec || (BOS_BARU[p.i] && BOS_BARU[p.i].kecepatan) || 5;
     if (p.tb === undefined) p.tb = bisaTerbang({ model: p.i });
     if (p.antar && jarak(p.x, p.z, p.tx, p.tz) < 6) p.antar = false;
     if (p.tb && !p.antar && Math.random() < 0.3) {
@@ -10883,6 +11009,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     }
     jagaSamar(orang);
     jagaSS(orang);
+    jagaLaut(orang);
     var daftar = {}, kunci, q;
     for (j = 0; j < orang.length; j++) bosSekitar(orang[j].x, orang[j].z, 1, function (p_) { daftar[p_.kunci] = 1; });
     for (kunci in bosAktif) daftar[kunci] = 1;
@@ -11004,7 +11131,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
 
   // ---------- pembaruan ----------
   function perbarui(dt) {
-    waktu += dt; ANGIN.value = waktu; suaraMusuhPerBingkai(dt);
+    waktu += dt; var angin_ = cuaca.k === 'badai' ? 2.8 : cuaca.k === 'hujan' ? 1.6 : 1; ANGIN_KUAT.value += (angin_ - ANGIN_KUAT.value) * Math.min(1, dt * 0.6); ANGIN.value += dt * (0.5 + ANGIN_KUAT.value * 0.5); suaraMusuhPerBingkai(dt);
     // pemain
     if (P.mati) { P.mati += dt; P.m.akar.rotation.x = Math.min(1.4, P.mati * 2.2); }
     else {
@@ -11072,7 +11199,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     tampil('btn-bicara', !!terdekatBicara()); tombolKeluarDg(); healCd = Math.max(0, healCd - dt); pulangCd = Math.max(0, pulangCd - dt); perbaruiWarga(dt); perbaruiPapan(dt);
     // musuh
     var berierAda = daftarBerier();
-    if (laut) { laut.visible = !dg && !kol && tanahMesh.visible; laut.position.set(P.x, SL + Math.sin(waktu * 0.9) * 0.07, P.z); gerakOmbak(); }
+    if (laut) { laut.visible = !dg && !kol && tanahMesh.visible; laut.position.set(Math.round(P.x / 6) * 6, SL + Math.sin(waktu * 0.9) * 0.07, Math.round(P.z / 6) * 6); if (laut.visible) warnaiLaut(laut.position.x, laut.position.z); gerakOmbak(); }
     antarmukaAir(dt);
     var hn = hening(); sinemaTik(dt, hn);
     obDunia(dt);
@@ -11170,14 +11297,14 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
       // pisah antar musuh & pemain
       for (var j = 0; j < musuh.length; j++) { var q = musuh[j]; if (q === e || q.mati || t.samar || t.ss != null || q.t.ss != null) continue; var qd = jarak(e.x, e.z, q.x, q.z), mn = (t.ukuran + q.t.ukuran) * 0.7; if (qd < mn && qd > 0.01) { e.x += (e.x - q.x) / qd * (mn - qd) * 0.5; e.z += (e.z - q.z) / qd * (mn - qd) * 0.5; } }
       var pd = jarak(e.x, e.z, TG.x, TG.z), pm = t.badan || 0.9 + t.ukuran * 0.5; if (t.samar || t.ss != null) { if (TG === P && pd < pm && pd > 0.01) { P.x += (P.x - e.x) / pd * (pm - pd); P.z += (P.z - e.z) / pd * (pm - pd); } } else if (pd < pm && pd > 0.01 && !TG.mati) { e.x += (e.x - TG.x) / pd * (pm - pd) * 0.6; e.z += (e.z - TG.z) / pd * (pm - pd) * 0.6; }
-      if (!dg && !kol && !bisaTerbang(t) && !(t.model != null && BOS_BARU[t.model].danau) && sdPulau(e.x, e.z) < -2) {   // monster darat tidak masuk laut
+      if (!dg && !kol && !bisaTerbang(t) && !bosLaut(t) && sdPulau(e.x, e.z) < -2) {   // monster darat tidak masuk laut
         if (sdPulau(e._sx, e._sz) >= -2) { e.x = e._sx; e.z = e._sz; }
         else { var bs_ = -1e9, bx_ = 0, bz_ = 0, ba_, sv_; for (ba_ = 0; ba_ < 6.28; ba_ += 0.785) { sv_ = sdPulau(e.x + Math.cos(ba_) * 30, e.z + Math.sin(ba_) * 30); if (sv_ > bs_) { bs_ = sv_; bx_ = Math.cos(ba_); bz_ = Math.sin(ba_); } } e.x += bx_ * 10 * dt; e.z += bz_ * 10 * dt; }   // terlanjur di laut (misal baru dipanggil): kembali ke pantai
       }
       // animasi
       e.lompatT += dt * (langkahE ? 9 : 3);
       e.m.akar.position.y = 0; if (t.ss != null) e.m.akar.visible = jarak(e.x, e.z, P.x, P.z) < 130;   // naga SS yang jauh tidak digambar
-      efekLahir(e, dt); animMusuh(e, langkahE, dt); if (e.rekoil != null) { e.rekoil -= dt; reaksiKena(e); } if (t.ss == null) dorongKeluar(e, 0.7 + t.ukuran * 0.4); e.gy = (t.model != null && BOS_BARU[t.model].danau) ? SL : tinggiDi(e.x, e.z); e.m.akar.position.y += e.gy;
+      efekLahir(e, dt); animMusuh(e, langkahE, dt); if (e.rekoil != null) { e.rekoil -= dt; reaksiKena(e); } if (t.ss == null) dorongKeluar(e, 0.7 + t.ukuran * 0.4); if (t.laut) { tikLaut(e, TG, jr, dt); if (sdPulau(e.x, e.z) > -4 && sdPulau(e._sx, e._sz) <= -4) { e.x = e._sx; e.z = e._sz; } } e.gy = bosLaut(t) ? SL : tinggiDi(e.x, e.z); e.m.akar.position.y += e.gy;
       if (bisaTerbang(t)) aturTerbang(e, e.keadaan === 'pulang' || (e.keadaan === 'patroli' && !(e.jelajah && (waktu + e.id * 3) % 18 > 14) && !(e.ob && e.ob.darat)), dt);
       if (layakOtak(e)) obPose(e, dt);
       luarKota(e); if (berierAda.length) tahanBerier(e, berierAda); e.m.akar.position.x = e.x; e.m.akar.position.z = e.z; e.m.akar.rotation.y = e.hadap + Math.PI; terapkanKilat(e.m, dt);
@@ -11659,7 +11786,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     var isi = dom('div', ''); isi.style.cssText = 'white-space:pre-line;text-align:center;line-height:1.6'; isi.textContent = '⏳ Memuat papan peringkat...'; l.appendChild(isi); document.body.appendChild(l);
     fetch(SERVER_WS.replace(/^ws/, 'http') + '/api/papan').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
       function daftar(a) { return a.length ? a.map(function (q, i) { return (['🥇', '🥈', '🥉'][i] || (i + 1) + '.') + ' ' + q.nama + ' — bos ' + q.bos + ', raid ' + q.raid; }).join('\n') : 'Belum ada.'; }
-      isi.textContent = '🏆 PEMAIN (Dunia Niko)\n' + daftar(d.pemain) + '\n\n🛡 GUILD\n' + daftar(d.guild);
+      isi.textContent = '🏆 PEMAIN (EPICREST)\n' + daftar(d.pemain) + '\n\n🛡 GUILD\n' + daftar(d.guild);
     }).catch(function () { isi.textContent = 'Papan peringkat tidak bisa dimuat. Cek internet.'; });
   }
   function gacaTelur() {   // ramuan atau telur; telur yang sudah dimiliki: separuh koin dikembalikan
@@ -12135,7 +12262,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
       P.misi = muatMisi(sv.misi); P.misiSelesai = sv.misiSelesai | 0; P.buku = muatBuku(sv.buku); P.lihat = muatBuku(sv.lihat); P.papan = sv.papan && Array.isArray(sv.papan.ids) ? sv.papan : null; P.gelar = Array.isArray(sv.gelar) ? sv.gelar.slice(0, 20).map(String) : []; hariKe = sv.hari | 0; P.rmBeli = sv.rmBeli && typeof sv.rmBeli === 'object' ? { hari: sv.rmBeli.hari | 0, n: Math.max(0, sv.rmBeli.n | 0) } : null; P.kunj = sv.kunj && typeof sv.kunj === 'object' ? sv.kunj : {}; P.kuburan = sv.kuburan && sv.kuburan.x !== undefined ? sv.kuburan : null; pasangKuburan(); P.dgJeda = muatJeda(sv.dgJeda); P.dgKali = sv.dgKali && typeof sv.dgKali === 'object' ? sv.dgKali : {};
       if (sv.jurus) Object.keys(JURUS).forEach(function (k) { if (sv.jurus[k]) P.jurusBeli[k] = true; });
       var pk = sv.pakai || {}; URUT_SLOT.forEach(function (sl) { var b = KAT[pk[sl]]; if (b && b.jenis === sl) P.pakai[sl] = b.id; });
-      hitungStat(); P.hp = P.hpMax; pasangPenampilan(); P.en = P.enMax; musuh.forEach(function (e) { var k = (1 + (P.lv - 1) * 0.12) * KERAS_HP; if (!e.t.bos) { e.hp = e.hpMax = Math.max(e.t.hp * k, hpSetara(e.t)); } }); perbaruiHud();
+      hitungStat(); P.hp = P.hpMax; pasangPenampilan(); P.en = P.enMax; musuh.forEach(function (e) { var k = (1 + (P.lv - 1) * 0.12) * KERAS_HP; if (!e.t.bos && !e.t.hpTetap) { e.hp = e.hpMax = Math.max(e.t.hp * k, hpSetara(e.t)); } }); perbaruiHud();
   }
   function mulai(mode) {
     modeAktif = (typeof mode === 'string') ? mode : 'baru'; multMusuh = 1; multBos = 1;
@@ -12293,6 +12420,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     isi('Bos Dunia', BOS_BARU.filter(function (b) { return !b.bukanBos; }).map(ambil));
     isi('Naga Rank SS', NAGA_SS.map(function (d, i) { return tipeSS(i).nama; }));
     isi('Bos Samaran', SAMAR.map(function (d, i) { return tipeSamar(i).nama; }));
+    isi('Monster Laut', ['Sea Serpent', 'Demon Shark']);
     isi('Monster Umum', ['Lizardman', 'Basilisk'].concat(TIPE.map(ambil)).concat(MINI_T.filter(function (t) { return t.nama !== 'Ular Hijau'; }).map(ambil)));
     Object.keys(FAUNA_DATA).forEach(function (bm) { isi('Monster ' + (bioma[bm] || bm), FAUNA_DATA[bm].m.map(function (a) { return a[0]; })); isi('Bos ' + (bioma[bm] || bm), FAUNA_DATA[bm].b.map(function (a) { return a[0]; })); });
     isi('Anak Buah Bos', BOS_BARU.map(function (b) { return b.anak && b.anak[0]; }));
@@ -12304,6 +12432,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
   var fotoCache = {}, fotoMesin = null;
   function tipeBuku(n) {
     var i, bm, l;
+    if (n === 'Sea Serpent') return tipeLaut('ular'); if (n === 'Demon Shark') return tipeLaut('hiu');
     if (n === 'Lizardman') return tipeLizard(); if (n === 'Basilisk') return tipeBasilisk();
     for (i = 0; i < BOS_BARU.length; i++) if (BOS_BARU[i].nama === n) return tipeBos(i, 100, 10);
     for (i = 0; i < SAMAR.length; i++) if (tipeSamar(i).nama === n) return tipeSamar(i);
@@ -12655,18 +12784,24 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
   // ---------- suasana grafik: awan kotak bergerak, bayangan asli, rumput dan bunga ----------
   var VIS = (function () {
     var acakV = function (n) { var v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-    var matAwan = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.62, fog: false });
-    var matTeduh = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.13, depthWrite: false });
-    var kubus = new THREE.BoxGeometry(1, 1, 1), datar = new THREE.PlaneGeometry(1, 1); datar.rotateX(-Math.PI / 2);
+    function petaKabutBulat() {   // gumpalan lembut untuk awan dan bayangannya
+      var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.55, 'rgba(255,255,255,0.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
+    }
+    var bulat = petaKabutBulat();
+    var matAwan = new THREE.SpriteMaterial({ map: bulat, color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false, fog: false });
+    var matTeduh = new THREE.MeshBasicMaterial({ color: 0x000000, map: bulat, transparent: true, opacity: 0.17, depthWrite: false });
+    var datar = new THREE.PlaneGeometry(1, 1); datar.rotateX(-Math.PI / 2);
     var LEBAR = 130, awan = [], waktu = 0, tandai = 0, bayangAktif = false;
-    function kotakAwan(g, w, h, d, x, y, z) { var m = new THREE.Mesh(kubus, matAwan); m.scale.set(w, h, d); m.position.set(x, y, z); m.userData.awan = true; g.add(m); }
+    function gumpal(g, w, h, x, y, z) { var m = new THREE.Sprite(matAwan); m.scale.set(w, h, 1); m.position.set(x, y, z); m.userData.awan = true; g.add(m); }
     for (var i = 0; i < 22; i++) {
       var g = new THREE.Group(), w = 5 + acakV(i) * 4, h = 1.8 + acakV(i + 40) * 0.8, d = 3.5 + acakV(i + 80) * 2.5;
-      kotakAwan(g, w, h, d, 0, 0, 0);
-      kotakAwan(g, w * 0.55, h * 0.85, d * 0.8, -w * 0.08, h * 0.9, 0);
-      kotakAwan(g, w * 0.4, h * 0.75, d * 0.7, w * 0.68, -h * 0.08, d * 0.1);
-      kotakAwan(g, w * 0.35, h * 0.7, d * 0.65, -w * 0.66, -h * 0.1, -d * 0.12);
-      var teduh = new THREE.Mesh(datar, matTeduh); teduh.scale.set(w * 1.25, 1, d * 1.1); teduh.userData.awan = true; teduh.renderOrder = 1;
+      gumpal(g, w * 1.3, h * 2.3, 0, 0, 0);
+      gumpal(g, w * 0.8, h * 2.4, -w * 0.12, h * 0.8, 0.3);
+      gumpal(g, w * 0.65, h * 1.9, w * 0.25, h * 0.55, -0.4);
+      gumpal(g, w * 0.85, h * 1.6, w * 0.62, -h * 0.15, d * 0.2);
+      gumpal(g, w * 0.8, h * 1.5, -w * 0.62, -h * 0.2, -d * 0.22);
+      var teduh = new THREE.Mesh(datar, matTeduh); teduh.scale.set(w * 1.6, 1, d * 1.6); teduh.userData.awan = true; teduh.renderOrder = 1;
       g.visible = teduh.visible = false; scene.add(g); scene.add(teduh);
       awan.push({ g: g, t: teduh, x: acakV(i + 7) * LEBAR, z: acakV(i + 19) * LEBAR, y: 30 + acakV(i + 33) * 8, v: 1.1 + acakV(i + 51) * 0.9 });
     }
@@ -12718,7 +12853,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     function airBagus(asal) {
       if (asal.userData.ultra) return asal.userData.ultra;
       riak = riak || petaRiak();
-      var m = new THREE.MeshPhongMaterial({ color: asal.color, emissive: asal.emissive, transparent: true, opacity: asal.opacity, side: asal.side, specular: 0xcfeaff, shininess: 90, normalMap: riak });
+      var m = new THREE.MeshPhongMaterial({ color: asal.color, vertexColors: asal.vertexColors, emissive: asal.emissive, transparent: true, opacity: asal.opacity, side: asal.side, specular: 0xcfeaff, shininess: 90, normalMap: riak });
       if (laut && asal === laut.material) { m.normalMap = riakLaut = riak.clone(); riakLaut.needsUpdate = true; riakLaut.repeat.set(110, 110); m.normalScale.set(0.35, 0.35); m.shininess = 60; m.specular.setHex(0x1c3a4c); }
       m.normalScale.set(0.9, 0.9);
       m.onBeforeCompile = function (sh) {   // makin miring dilihat, makin memantulkan warna langit
@@ -12735,14 +12870,14 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
       });
     }
     function aturUltra(ya) {
-      ultraAktif = ya; renderer.toneMapping = ya ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping; renderer.toneMappingExposure = ya ? 0.74 : 1;   // ACES r128 sudah menerangkan sendiri
-      renderer.domElement.style.filter = ya ? 'saturate(1.22) contrast(1.1)' : '';
+      ultraAktif = ya; fxAktif = ya && !fxGagal; renderer.toneMapping = ya && !fxAktif ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping; renderer.toneMappingExposure = ya ? 0.74 : 1;   // Ultra: tone mapping dikerjakan di efek sinematik (gambarFx)
+      renderer.domElement.style.filter = ya && !fxAktif ? 'saturate(1.28) contrast(1.14)' : '';
       if (!ya) { lampuLangit.color.setHex(0xffffff); lampuLangit.groundColor.setHex(0x556655); matahari.intensity = 0.55; lampuLangit.intensity = 0.72; }
       gantiAir(); kunci = ''; aturBayangan(bayangAktif);
     }
     function aturBayangan(ya) {
       bayangAktif = ya; renderer.shadowMap.enabled = ya; renderer.shadowMap.type = THREE.PCFSoftShadowMap; matahari.castShadow = ya;
-      if (ya) { var c = matahari.shadow.camera; var lb = GRAFIK[grafik].ultra ? 34 : 24; c.left = c.bottom = -lb; c.right = c.top = lb; c.near = 1; c.far = 90; c.updateProjectionMatrix(); var up = ukuranPeta(); matahari.shadow.radius = GRAFIK[grafik].ultra ? 2 : 1; matahari.shadow.mapSize.set(up, up); if (matahari.shadow.map) { matahari.shadow.map.dispose(); matahari.shadow.map = null; } matahari.shadow.bias = -0.0015; scene.add(matahari.target); }
+      if (ya) { var c = matahari.shadow.camera; var lb = GRAFIK[grafik].ultra ? 40 : 24; c.left = c.bottom = -lb; c.right = c.top = lb; c.near = 1; c.far = 90; c.updateProjectionMatrix(); var up = ukuranPeta(); matahari.shadow.radius = GRAFIK[grafik].ultra ? 2 : 1; matahari.shadow.mapSize.set(up, up); if (matahari.shadow.map) { matahari.shadow.map.dispose(); matahari.shadow.map = null; } matahari.shadow.bias = -0.0015; scene.add(matahari.target); }
       else { matahari.position.set(30, 50, 20); matahari.target.position.set(0, 0, 0); matahari.target.updateMatrixWorld(); }
       scene.traverse(function (o) { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { m.needsUpdate = true; }); });
       tandai = 0;
@@ -12761,6 +12896,10 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
       var G = GRAFIK[grafik], luar = !!P && !dg && biomDi(P.x, P.z) !== 'gua', f = terang();
       waktu += dt;
       matAwan.color.setRGB(f, f, Math.min(1, f * 1.06));
+      var fajar = Math.max(0, 1 - Math.abs(jam - 6.4) / 1.6), petang = Math.max(0, 1 - Math.abs(jam - 17.6) / 1.8), cerah_ = cuaca.k === 'cerah' || cuaca.k === 'panas';
+      if (cerah_ && fajar > 0) matAwan.color.lerp(WARNA_PAGI, fajar * 0.8);
+      if (cerah_ && petang > 0) matAwan.color.lerp(WARNA_SORE, petang * 0.75);
+      if (cuaca.k === 'badai') matAwan.color.multiplyScalar(0.5); else if (cuaca.k === 'hujan') matAwan.color.multiplyScalar(0.72);
       for (var i = 0; i < awan.length; i++) {
         var a = awan[i], on = luar && i < G.awan; a.g.visible = a.t.visible = on; if (!on) continue;
         var x = bungkus(a.x + waktu * a.v, P.x), z = bungkus(a.z + waktu * a.v * 0.25, P.z);
@@ -12769,11 +12908,11 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
       rumput.visible = !!G.rumput && luar; if (rumput.visible) tanamRumput();
       if (!!G.bayang !== bayangAktif || (bayangAktif && matahari.shadow.mapSize.x !== ukuranPeta())) aturBayangan(!!G.bayang);
       if (!!G.ultra !== ultraAktif) aturUltra(!!G.ultra);
-      if (ultraAktif && riak) { riak.offset.x = (waktu * 0.025) % 1; riak.offset.y = (waktu * 0.014) % 1; uLangit.value.copy(scene.background); if (riakLaut) riakLaut.offset.set(110 * P.x / 1600 + (waktu * 0.05) % 1, -110 * P.z / 1600 + (waktu * 0.03) % 1); }
+      if (ultraAktif && riak) { riak.offset.x = (waktu * 0.025) % 1; riak.offset.y = (waktu * 0.014) % 1; uLangit.value.copy(scene.background); if (riakLaut) riakLaut.offset.set(110 * laut.position.x / 1600 + (waktu * 0.05) % 1, -110 * laut.position.z / 1600 + (waktu * 0.03) % 1); }
       if (bayangAktif && P) {
-        matahari.position.set(P.x + 14, 24, P.z + 9); matahari.target.position.set(P.x, 0, P.z); matahari.target.updateMatrixWorld();
+        var az_ = (jam >= 6 && jam < 18 ? (jam - 6) / 12 : ((jam + 6) % 24) / 12) * Math.PI; matahari.position.set(P.x + Math.cos(az_) * 24, 11 + Math.sin(az_) * 19, P.z + 4 + Math.sin(az_) * 8); matahari.target.position.set(P.x, 0, P.z); matahari.target.updateMatrixWorld();
         matahari.intensity = 0.8 * f; lampuLangit.intensity = 0.56 * (0.45 + 0.55 * f);
-        if (ultraAktif) { matahari.intensity = 1.2 * f; lampuLangit.intensity = 0.46 * (0.45 + 0.55 * Math.max(f, 0.75)); lampuLangit.color.copy(scene.background).lerp(PUTIH, 0.35); lampuLangit.groundColor.setHex(0x8a6a48); }
+        if (ultraAktif) { matahari.intensity = 1.2 * f; lampuLangit.intensity = 0.46 * (0.45 + 0.55 * Math.max(f, 0.75)); lampuLangit.color.copy(scene.background).lerp(PUTIH, malamMerah() ? 0.8 : 0.35); lampuLangit.groundColor.setHex(0x8a6a48); }
         matahari.intensity *= redupCuaca; lampuLangit.intensity *= redupCuaca > 1 ? 1 : redupCuaca;
         tandai -= dt; if (tandai <= 0) { tandai = 0.7; tandaiBayangan(); if (ultraAktif) gantiAir(); }
       }
@@ -12803,7 +12942,64 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
       else if (status === 'JUDUL') { kamera.yaw += dt * 0.3; if (P) { camera.position.set(P.x + Math.sin(kamera.yaw) * 11, 5, P.z + Math.cos(kamera.yaw) * 11); camera.lookAt(P.x, 1.5, P.z); } }
     } catch (e) { laporGalat('main', e); }
     try { KERETA(dt); VIS(dt); perbaruiKekang(); } catch (e) { laporGalat('tampilan', e); }
-    try { renderer.render(scene, camera); } catch (e) { laporGalat('gambar', e); }
+    try { gambarFx(); } catch (e) { laporGalat('gambar', e); }
+  }
+
+  // ---------- efek sinematik Ultra HD: bloom, sinar matahari menembus pepohonan, tone mapping ACES, vinyet dan warna ----------
+  var fx = null, fxGagal = false, fxAktif = false, fxV2 = new THREE.Vector2(), fxSun = new THREE.Vector3(), fxPx = 0, fxPy = 0;
+  var FX_VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  var FX_CERAH = 'uniform sampler2D tex; uniform float ambang; varying vec2 vUv; void main(){ vec3 c = texture2D(tex, vUv).rgb; float l = dot(c, vec3(0.299, 0.587, 0.114)); float k = smoothstep(ambang, ambang + 0.18, l); gl_FragColor = vec4(c * k, 1.0); }';
+  var FX_KABUR = 'uniform sampler2D tex; uniform vec2 arah; varying vec2 vUv; void main(){ vec3 s = texture2D(tex, vUv).rgb * 0.227027; vec2 o1 = arah * 1.3846154, o2 = arah * 3.2307692; s += texture2D(tex, vUv + o1).rgb * 0.3162162 + texture2D(tex, vUv - o1).rgb * 0.3162162; s += texture2D(tex, vUv + o2).rgb * 0.0702703 + texture2D(tex, vUv - o2).rgb * 0.0702703; gl_FragColor = vec4(s, 1.0); }';
+  var FX_SINAR = 'uniform sampler2D tex; uniform vec2 matahari; varying vec2 vUv; void main(){ vec2 d = (matahari - vUv) / 28.0; vec2 p = vUv; float bobot = 1.0; vec3 s = vec3(0.0); for (int i = 0; i < 28; i++) { p += d; s += texture2D(tex, p).rgb * bobot; bobot *= 0.955; } gl_FragColor = vec4(s / 14.0, 1.0); }';
+  var FX_GABUNG = 'uniform sampler2D tex; uniform sampler2D cahaya; uniform sampler2D sinar; uniform float kuatBloom; uniform float kuatSinar; uniform vec3 warnaSinar; uniform float eksposur; varying vec2 vUv;\n'
+    + 'const mat3 AIn = mat3(vec3(0.59719, 0.07600, 0.02840), vec3(0.35458, 0.90834, 0.13383), vec3(0.04823, 0.01566, 0.83777)); const mat3 AOut = mat3(vec3(1.60475, -0.10208, -0.00327), vec3(-0.53108, 1.10813, -0.07276), vec3(-0.07367, -0.00605, 1.07602));\n'
+    + 'vec3 aces(vec3 c){ c *= eksposur / 0.6; c = AIn * c; vec3 a = c * (c + 0.0245786) - 0.000090537; vec3 b = c * (0.983729 * c + 0.4329510) + 0.238081; c = AOut * (a / b); return clamp(c, 0.0, 1.0); }\n'
+    + 'void main(){ vec3 c = texture2D(tex, vUv).rgb; c += texture2D(cahaya, vUv).rgb * kuatBloom + texture2D(sinar, vUv).rgb * warnaSinar * kuatSinar; c = aces(c);\n'
+    + ' float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, 1.16); c = (c - 0.5) * 1.07 + 0.5; c += vec3(-0.012, 0.0, 0.014) * (1.0 - l); c *= vec3(1.015, 1.0, 0.985) * 0.5 + 0.5 * mix(vec3(0.97, 0.99, 1.04), vec3(1.04, 1.0, 0.95), l);\n'
+    + ' vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * 0.55; gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }';
+  function fxBuat() {
+    try {
+      var rt = function (w, h, ms) { var o = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, depthBuffer: !!ms, stencilBuffer: false }; return ms ? new THREE.WebGLMultisampleRenderTarget(w, h, o) : new THREE.WebGLRenderTarget(w, h, o); };
+      var f = { rt: rt, ms: !!renderer.capabilities.isWebGL2, w: 0, h: 0 };
+      var kuad = new THREE.Mesh(new THREE.PlaneBufferGeometry(2, 2), null); kuad.frustumCulled = false; f.scene = new THREE.Scene(); f.scene.add(kuad); f.kuad = kuad; f.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      var bahan = function (frag, uni) { return new THREE.ShaderMaterial({ vertexShader: FX_VERT, fragmentShader: frag, uniforms: uni, depthTest: false, depthWrite: false }); };
+      f.mCerah = bahan(FX_CERAH, { tex: { value: null }, ambang: { value: 0.82 } });
+      f.mKabur = bahan(FX_KABUR, { tex: { value: null }, arah: { value: new THREE.Vector2() } });
+      f.mSinar = bahan(FX_SINAR, { tex: { value: null }, matahari: { value: new THREE.Vector2(0.5, 0.5) } });
+      f.mGabung = bahan(FX_GABUNG, { tex: { value: null }, cahaya: { value: null }, sinar: { value: null }, kuatBloom: { value: 0.35 }, kuatSinar: { value: 0 }, warnaSinar: { value: new THREE.Color(1, 0.9, 0.7) }, eksposur: { value: 0.74 } });
+      return f;
+    } catch (e) { fxGagal = true; if (window.console) console.warn('fx', e); return null; }
+  }
+  function fxUkuran(f, w, h) {
+    if (f.w === w && f.h === h) return; f.w = w; f.h = h; var q = Math.max(2, w >> 2), r = Math.max(2, h >> 2);
+    ['sc', 'a', 'b', 'c'].forEach(function (k) { if (f[k]) f[k].dispose(); });
+    f.sc = f.rt(w, h, f.ms); f.a = f.rt(q, r, false); f.b = f.rt(q, r, false); f.c = f.rt(q, r, false);
+  }
+  function fxPass(f, mat, keluar) { f.kuad.material = mat; renderer.setRenderTarget(keluar); renderer.render(f.scene, f.cam); }
+  function gambarFx() {
+    if (!fxAktif || fxGagal) { renderer.render(scene, camera); return; }
+    try {
+      if (!fx) { fx = fxBuat(); if (!fx) { fxAktif = false; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.render(scene, camera); return; } }
+      var f = fx; renderer.getDrawingBufferSize(fxV2); fxUkuran(f, fxV2.x | 0, fxV2.y | 0);
+      renderer.setRenderTarget(f.sc); renderer.render(scene, camera);
+      // letak matahari di layar untuk sinar
+      var kuatSinar = 0, luar = !dg && !kol && P && status === 'MAIN';
+      if (luar && sprMatahari && sprMatahari.visible && !(cuaca.k === 'hujan' || cuaca.k === 'badai')) {
+        fxSun.copy(sprMatahari.position).project(camera);
+        if (fxSun.z < 1) { kuatSinar = (cuaca.k === 'kabut' ? 0.25 : 0.7) * Math.max(0, 1 - Math.max(Math.abs(fxSun.x), Math.abs(fxSun.y)) * 0.55); fxPx = fxSun.x * 0.5 + 0.5; fxPy = fxSun.y * 0.5 + 0.5; }
+      }
+      f.mCerah.uniforms.tex.value = f.sc.texture; fxPass(f, f.mCerah, f.a);
+      var u = f.mSinar.uniforms; u.tex.value = f.a.texture; u.matahari.value.set(fxPx, fxPy);
+      if (kuatSinar > 0.01) fxPass(f, f.mSinar, f.c);
+      var ku = f.mKabur.uniforms, i, q = 1 / Math.max(2, f.w >> 2), r = 1 / Math.max(2, f.h >> 2);
+      for (i = 0; i < 2; i++) {
+        ku.tex.value = f.a.texture; ku.arah.value.set(q, 0); fxPass(f, f.mKabur, f.b);
+        ku.tex.value = f.b.texture; ku.arah.value.set(0, r); fxPass(f, f.mKabur, f.a);
+      }
+      var g = f.mGabung.uniforms; g.tex.value = f.sc.texture; g.cahaya.value = f.a.texture; g.sinar.value = f.c.texture; g.kuatSinar.value = kuatSinar; g.kuatBloom.value = malamKah() ? 0.5 : 0.32;
+      g.warnaSinar.value.setHex(malamMerah() ? 0xff9ab0 : 0xffe2b0);
+      fxPass(f, f.mGabung, null);
+    } catch (e) { fxGagal = true; fxAktif = false; renderer.setRenderTarget(null); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.domElement.style.filter = 'saturate(1.28) contrast(1.14)'; laporGalat('fx', e); }
   }
   // HP bisa memutus grafik (memori GPU penuh): gambar berhenti tanpa error, jadi dilaporkan sendiri
   renderer.domElement.addEventListener('webglcontextlost', function (ev) { ev.preventDefault(); laporGalat('grafik', 'grafik HP terputus (webglcontextlost)'); });
@@ -13302,7 +13498,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
   // ----- musuh bayangan (di pemain tamu) -----
   function buatHantuJauh(d) {
     if (!d || !d.tp || mabar.hantu[d.id]) return;
-    var t = jenis(d.tp, !!d.tp.bos); t.elit = !!d.tp.elit; if (d.tp.ss != null) { t.ss = d.tp.ss % 4; t.rank = 'SS'; t.badan = 7.5; } if (d.tp.model != null) t.model = d.tp.model % BOS_BARU.length; if (d.tp.mini != null) t.mini = d.tp.mini % 20; if (d.tp.kombo) t.kombo = d.tp.kombo; t.rank = d.tp.rank; if (d.tp.raid) { t.raid = 1; t.lapis = 10; t.ukuran = +d.tp.ukuran || t.ukuran; } var si = SAMAR[d.tp.sm]; if (si && d.tp.samar === si.samar) { t.samar = si.samar; t.sm = d.tp.sm; t.lapis = si.lapis; t.badan = BADAN_SAMAR[si.samar]; t.ukuran = 3.5; } if (d.tp.besar) { if (!t.samar) t.ukuran = (+d.tp.ukuran || 4) / BESAR; t = perbesarTipe(t); } var m = buatMonster(t, !!t.bos); if (t.elit) mahkota(m);
+    var t = jenis(d.tp, !!d.tp.bos); t.elit = !!d.tp.elit; if (d.tp.laut === 'ular' || d.tp.laut === 'hiu') { t.laut = d.tp.laut; t.badan = 3.4; } if (d.tp.ss != null) { t.ss = d.tp.ss % 4; t.rank = 'SS'; t.badan = 7.5; } if (d.tp.model != null) t.model = d.tp.model % BOS_BARU.length; if (d.tp.mini != null) t.mini = d.tp.mini % 20; if (d.tp.kombo) t.kombo = d.tp.kombo; t.rank = d.tp.rank; if (d.tp.raid) { t.raid = 1; t.lapis = 10; t.ukuran = +d.tp.ukuran || t.ukuran; } var si = SAMAR[d.tp.sm]; if (si && d.tp.samar === si.samar) { t.samar = si.samar; t.sm = d.tp.sm; t.lapis = si.lapis; t.badan = BADAN_SAMAR[si.samar]; t.ukuran = 3.5; } if (d.tp.besar) { if (!t.samar) t.ukuran = (+d.tp.ukuran || 4) / BESAR; t = perbesarTipe(t); } var m = buatMonster(t, !!t.bos); if (t.elit) mahkota(m);
     m.akar.position.set(d.x, 0, d.z); scene.add(m.akar);
     var e = { tp: d.tp, id: d.id, t: t, m: m, x: d.x, z: d.z, y: 0, vy: 0, hp: 1, hpMax: 1, keadaan: 'patroli', mati: 0, hadap: 0, lompatT: Math.random() * 6, bar: dom('div', 'bar-musuh'), gy: 0, hantu: true, tx: d.x, tz: d.z, th: 0, fl: 0, lair: !!d.lair, sarang: null, terakhir: waktu, aba: 0 };
     e.bar.innerHTML = '<span class="nama"></span><div class="isi"><div></div></div>'; e.bar.firstChild.textContent = t.nama + (t.bos ? ' ★' : ''); e.bar.style.display = 'none'; $('lapisan').appendChild(e.bar);
@@ -13312,7 +13508,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     if (waktu - e.terakhir > 4) { lepasModel(e.m.akar); e.bar.remove(); var ix = musuh.indexOf(e); if (ix >= 0) musuh.splice(ix, 1); delete mabar.hantu[e.id]; return; }
     var k = Math.min(1, dt * 10), ox = e.x, oz = e.z; e.x += (e.tx - e.x) * k; e.z += (e.tz - e.z) * k;
     var gerak = Math.hypot(e.x - ox, e.z - oz) / Math.max(dt, 0.001) > 0.6, sel = ((e.th - e.hadap + Math.PI * 3) % (Math.PI * 2)) - Math.PI; e.hadap += sel * Math.min(1, dt * 10);
-    e.lompatT += dt * (gerak ? 9 : 3); e.m.akar.position.y = 0; animMusuh(e, gerak, dt); e.gy = tinggiDi(e.x, e.z); if (bisaTerbang(e.t)) aturTerbang(e, jarak(e.x, e.z, P.x, P.z) > 13, dt); e.m.akar.position.set(e.x, e.m.akar.position.y + e.gy, e.z); e.m.akar.rotation.y = e.hadap + Math.PI; terapkanKilat(e.m, dt);
+    e.lompatT += dt * (gerak ? 9 : 3); e.m.akar.position.y = 0; animMusuh(e, gerak, dt); e.gy = bosLaut(e.t) && sdPulau(e.x, e.z) < 0 ? SL : tinggiDi(e.x, e.z); if (bisaTerbang(e.t)) aturTerbang(e, jarak(e.x, e.z, P.x, P.z) > 13, dt); e.m.akar.position.set(e.x, e.m.akar.position.y + e.gy, e.z); e.m.akar.rotation.y = e.hadap + Math.PI; terapkanKilat(e.m, dt);
     if ((e.fl & 1) && ((waktu * 4) | 0) % 2) kilat(e.m, 0x60a5fa); if ((e.fl & 2) && ((waktu * 4) | 0) % 2) kilat(e.m, 0xff4d4d); e.m.akar.visible = !(e.fl & 4);
   }
   function hantuKena(e, dmg, dorong, kr) {
@@ -13470,6 +13666,8 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
       case 'minta': if (tuan()) { e = musuh.filter(function (q) { return q.id === d.id; })[0]; if (e && !e.mati) siarLahir(e, d.dari); } return;
       // --- khusus tamu (hanya dipercaya dari tuan rumah) ---
       case 'lahir': if (tamu() && dariHost) buatHantuJauh(d); return;
+      case 'bm': if (tamu() && dariHost && mabar.dunia) bosPetaTerima(d); return;
+      case 'tuju': if (tamu() && dariHost && mabar.dunia && !dg) { var pj = { x: +d.x || 0, z: +d.z || 0, i: d.i | 0, tb: !!d.tb, kec: +d.k || 5 }; tujuanBaru(pj); if (pj.tx !== undefined) kirimKe(0, { t: 'tuju', id: d.id, x: r1(pj.tx), z: r1(pj.tz), antar: pj.antar ? 1 : 0 }); } return;
       case 'sn': if (tamu() && dariHost) mabarTerapSn(d); return;
       case 'mati': if (tamu() && dariHost) { e = mabar.hantu[d.id]; if (e && !e.mati) { if (jarak(e.x, e.z, P.x, P.z) < 80) { hadiahHantu(e); catatBuku(e.t.nama); xpHewan(e); bahanDariMusuh(e); } e.mati = 0.001; e.keadaan = 'mati'; delete mabar.hantu[d.id]; } } return;
       case 'info': if (tamu() && dariHost) angkaDamage(+d.x, +d.y, +d.z, String(d.teks).slice(0, 40), 'kritis'); return;
@@ -13493,8 +13691,9 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
       var e = mabar.hantu[a[0]];
       if (!e) { if (!mabar.minta[a[0]] || waktu - mabar.minta[a[0]] > 2) { mabar.minta[a[0]] = waktu; kirimKe(mabar.hostId, { t: 'minta', id: a[0] }); } return; }
       if (e.mati) return;
-      if (mabar.dunia && !bisaTerbang(e.t) && (!bebas(a[1], a[2], 0.3) || !daratKah(a[1], a[2], 0)) && waktu - (e.tTembok || -9) > 1 && jarak(P.x, P.z, a[1], a[2]) < 45 && bebas(e.tx, e.tz, 0.3) && daratKah(e.tx, e.tz, 0)) { e.tTembok = waktu; kirimKe(0, { t: 'tembok', id: a[0], x: r1(e.tx), z: r1(e.tz) }); return; }
-      var mdx = a[1] - e.tx, mdz = a[2] - e.tz; e.tx = a[1]; e.tz = a[2]; e.th = mabar.dunia ? a[3] + Math.PI : a[3]; e.keadaan = KEAD[a[4]] || 'patroli'; if (e.keadaan !== 'bidik' && e.keadaan !== 'mati' && mdx * mdx + mdz * mdz > 0.04) e.th = Math.atan2(-mdx, -mdz);   // hadap = arah jalan (anti jalan mundur) e.aksi = JURUS_ANIM[a[7]] || GAYA[a[7]] ? a[7] : ''; e.hp = a[5]; e.fl = a[6]; e.terakhir = waktu;
+      if (mabar.dunia && !bisaTerbang(e.t) && !bosLaut(e.t) && (!bebas(a[1], a[2], 0.3) || !daratKah(a[1], a[2], 0)) && waktu - (e.tTembok || -9) > 1 && jarak(P.x, P.z, a[1], a[2]) < 45 && bebas(e.tx, e.tz, 0.3) && daratKah(e.tx, e.tz, 0)) { e.tTembok = waktu; kirimKe(0, { t: 'tembok', id: a[0], x: r1(e.tx), z: r1(e.tz) }); return; }
+      var mdx = a[1] - e.tx, mdz = a[2] - e.tz; e.tx = a[1]; e.tz = a[2]; e.th = mabar.dunia ? a[3] + Math.PI : a[3]; e.keadaan = KEAD[a[4]] || 'patroli'; if (e.keadaan !== 'bidik' && e.keadaan !== 'mati' && mdx * mdx + mdz * mdz > 0.04) e.th = Math.atan2(-mdx, -mdz);
+      e.aksi = JURUS_ANIM[a[7]] || GAYA[a[7]] ? a[7] : ''; e.hp = a[5]; e.fl = a[6]; e.terakhir = waktu;
     });
   }
   function mabarSnapshot() {
@@ -13669,7 +13868,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     k.tb('✖ Tolak', guildTutup, 'background:#475569');
   }
   // ----- server utama: selalu buka; monster dihitung satu HP pemain (otomatis berganti), sama untuk semua -----
-  var SERVER_UTAMA = ['🌍 Dunia Niko'], MAKS_CHANNEL = SERVER_UTAMA.length, SEED_DUNIA = 20261229;
+  var SERVER_UTAMA = ['🌍 EPICREST'], MAKS_CHANNEL = SERVER_UTAMA.length, SEED_DUNIA = 20261229;
   // server meminta rupa dan angka satu monster: dibuat sebentar di HP ini, dikirim, lalu dibuang (server yang menghidupkannya)
   // jurus bos server: dijalankan di tiap HP, jadi efek dan lukanya sama seperti main sendiri
   function jurusHantu(d) {
@@ -13686,21 +13885,45 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
   }
   // bos dunia dan sarang di dekatku dikabarkan ke server supaya muncul untuk semua pemain
   function kabarSitus(dt) {
+    if (!dg && !kol && status === 'MAIN') sapuBos(dt);
     mabar.tSitus = (mabar.tSitus || 0) + dt; if (mabar.tSitus < 3 || dg || kol || status !== 'MAIN') return; mabar.tSitus = 0;
+    lautSekitar(P.x, P.z, function (q) { if (jarak(P.x, P.z, q.x, q.z) < 105) kirimSitus(q.key, tipeLaut(q.j), q.x, q.z, false); });
     var cx = chunkDari(P.x), cz = chunkDari(P.z), a, b;
-    bosSekitar(P.x, P.z, 1, function (q) {
-      if (jarak(P.x, P.z, q.x, q.z) >= 90) return;
-      var kb = KUAT_B[rankDari(BOS_BARU[q.i].nama, true)]; kirimSitus('bos' + q.kunci, tipeBos(q.i, kb[0], kb[1]), q.x, q.z, true);
-    });
     for (a = -1; a <= 1; a++) for (b = -1; b <= 1; b++) {
       var si = infoSarang(cx + a, cz + b); if (!si || si.jenis !== 'sarang' || jarak(P.x, P.z, si.x, si.z) >= 70) continue;
       for (var i = 0; i < Math.min(4, si.n); i++) { var s = i / si.n * 6.283; kirimSitus('s' + si.key + ':' + i, monSarang(si, biomChunk(si.cx, si.cz)), si.x + Math.cos(s) * 5, si.z + Math.sin(s) * 5, false); }
     }
   }
-  function kirimSitus(key, t, x, z, bos) {
-    var sudah = mabar.situs || (mabar.situs = {}); if (waktu - (sudah[key] || -99) < 30) return; sudah[key] = waktu;
-    var e = lahirkan(t, x, z, bos, false, {});
-    kirimKe(0, { t: 'situs', key: key, x: r1(x), z: r1(z), tp: e.t, hp: Math.round(e.hpMax), dmg: Math.round(seranganM(e)), spd: e.t.kecepatan });
+  // server utama memegang semua bos (tetap ada walau tidak ada pemain di dekatnya): HP pemain hanya mengabarkan bos yang belum ada di server
+  var sapuNo = 0, sapuDaftar = null, sapuT = 0;
+  function sapuBos(dt) {
+    sapuT -= dt; if (sapuT > 0) return; sapuT = 1;
+    if (!sapuDaftar) { sapuDaftar = []; for (var u = -13; u <= 13; u++) for (var v = -13; v <= 13; v++) sapuDaftar.push(u + ',' + v); }
+    var lapor = 0, n, kunci, q, kb, key, i;
+    for (n = 0; n < 14 && lapor < 2; n++) {
+      kunci = sapuDaftar[sapuNo++ % sapuDaftar.length]; q = tempatBos(kunci); if (!q) continue;
+      if (q.hx === undefined) { q.hx = q.x; q.hz = q.z; }
+      key = 'bos' + kunci; if (bosDuniaAda(key)) continue; lapor++;
+      var d = BOS_BARU[q.i]; kb = KUAT_B[rankDari(d.nama, true)];
+      kirimSitus(key, tipeBos(q.i, kb[0], kb[1]), q.hx, q.hz, true, { roam: (!d.danau && !d.tetap) ? 1 : 0, i: q.i, tb: bisaTerbang({ model: q.i }) ? 1 : 0 });
+    }
+    for (i = 0; i < NAGA_SS.length && lapor < 3; i++) {
+      key = 'ss' + i; if (bosDuniaAda(key)) continue; var pt = tempatSS(i); lapor++;
+      kirimSitus(key, tipeSS(i), pt.x, pt.z, true, { roam: 1, i: -1, tb: 0, pulih: 900000, hp: SS_LAPIS * Math.max(900, Math.round(P.dmg * 30)) });
+    }
+  }
+  function bosPetaTerima(d) {
+    var bp = mabar.bosPos || (mabar.bosPos = {});
+    (d.b || []).forEach(function (a) {
+      var key = String(a[0]); bp[key] = { x: +a[1], z: +a[2], hp: +a[3], t: waktu };
+      if (key.indexOf('bos') === 0) { var q = tempatBos(key.slice(3)); if (q) { if (q.hx === undefined) { q.hx = q.x; q.hz = q.z; } q.x = +a[1]; q.z = +a[2]; } }
+    });
+  }
+  function kirimSitus(key, t, x, z, bos, ekstra) {
+    var sudah = mabar.situs || (mabar.situs = {}); if (waktu - (sudah[key] || -99) < (ekstra ? 45 : 30)) return; sudah[key] = waktu;
+    var e = lahirkan(t, x, z, bos, false, {}), o = { t: 'situs', key: key, x: r1(x), z: r1(z), tp: e.t, hp: Math.round(e.hpMax), dmg: Math.round(seranganM(e)), spd: e.t.kecepatan }, k;
+    if (ekstra) { o.peta = 1; for (k in ekstra) o[k] = ekstra[k]; }
+    kirimKe(0, o);
     lepasModel(e.m.akar); e.bar.remove(); var j = musuh.indexOf(e); if (j >= 0) musuh.splice(j, 1);
   }
   function jawabSpawn(d) {
@@ -14593,8 +14816,8 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
   var PETUNJUK_CUACA = { hujan: 'monster sulit mendengar dan mencium bau', badai: 'monster nyaris buta dan tuli, naga terbang rendah', kabut: 'pandangan monster pendek, saatnya mengendap' };
   var NAMA_CUACA = { cerah: '☀ Cerah', hujan: '🌧 Hujan turun', badai: '⛈ Badai datang', panas: '🥵 Panas terik', kabut: '🌫 Kabut tebal' };
   var cuacaLama = null, sprMatahari = null, sprBulan = null, arahPandang = new THREE.Vector3();
-  var WARNA_TERIK = new THREE.Color(0xffd98a), WARNA_KABUT = new THREE.Color(0xb9c4cc), WARNA_PAGI = new THREE.Color(0xffb7a1), WARNA_SORE = new THREE.Color(0xff8a3d), WARNA_MALAM = new THREE.Color(0x0b1438);
-  var WARNA_ABU = new THREE.Color(0x56616e), WARNA_DARAH = new THREE.Color(0x4a0b12);
+  var WARNA_TERIK = new THREE.Color(0xffd98a), WARNA_KABUT = new THREE.Color(0xb9c4cc), WARNA_PAGI = new THREE.Color(0xffb7a1), WARNA_SORE = new THREE.Color(0xff8a3d), WARNA_MALAM = new THREE.Color(0x0b1438), WARNA_JAUH = new THREE.Color(0x9cc4e8), PUTIH_PAGI = new THREE.Color(0xdfe8ee);
+  var WARNA_ABU = new THREE.Color(0x56616e), WARNA_DARAH = new THREE.Color(0x3a1626), WARNA_KABUT_MERAH = new THREE.Color(0x4a2c40);
   function hariMalam() { return jam < 5.5 ? hariKe - 1 : hariKe; }
   var JEDA_MERAH = 4 * 3600 * 1000, K_MERAH = 'niko-rpg-bulanmerah', malamKe = null, dicekKe = null;
   function malamMerah() { return !dg && !kol && (jam >= 19 || jam < 5.5) && hariMalam() === malamKe; }
@@ -14606,8 +14829,8 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     try { localStorage.setItem(K_MERAH, String(t)); } catch (e) { }
   }
   function toastAlam(s) {
-    var t = $('alam-toast'); if (!t) { t = dom('div', ''); t.id = 'alam-toast'; t.style.cssText = 'position:absolute;top:24%;left:50%;transform:translateX(-50%);width:max-content;max-width:86vw;text-align:center;font-size:17px;font-weight:900;color:#fff;background:rgba(40,8,14,.85);border:2px solid #f87171;border-radius:12px;padding:8px 16px;pointer-events:none;z-index:9'; $('lapisan').appendChild(t); }
-    t.textContent = s; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(function () { t.style.display = 'none'; }, 4200);
+    var t = $('alam-toast'); if (!t) { t = dom('div', ''); t.id = 'alam-toast'; t.style.cssText = 'position:absolute;top:19%;left:50%;transform:translateX(-50%);width:max-content;max-width:70vw;text-align:center;font-size:12px;font-weight:700;color:#fff;background:rgba(40,8,14,.6);border:1px solid rgba(248,113,113,.7);border-radius:9px;padding:4px 10px;pointer-events:none;z-index:9'; $('lapisan').appendChild(t); }
+    t.textContent = s; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(function () { t.style.display = 'none'; }, 3000);
   }
   function buatHujan() {
     var n = grafik === 'hemat' ? 360 : 1100, pos = new Float32Array(n * 6), i, x, y, z;
@@ -14619,6 +14842,41 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     var pos = new Float32Array(n * 3), i; for (i = 0; i < n; i++) pos.set(isi(i), i * 3);
     var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     var o = new THREE.Points(g, mat); o.frustumCulled = false; scene.add(o); return o;
+  }
+  // ----- genangan: hujan membasahi tanah dan membentuk kubangan; hilang pelan-pelan saat cerah, cepat saat panas terik -----
+  var basahT = 0, genangan = null, genCell = null, genWarna = new THREE.Color(), GEN_BIRU = new THREE.Color(0x5f9fd8);
+  function genanganTik(dt, luar, hujan, bersalju) {
+    var k = cuaca.k, i, g, q;
+    if (luar && !bersalju) {
+      if (hujan) basahT = Math.min(1, basahT + dt * (k === 'badai' ? 0.022 : 0.013));
+      else basahT = Math.max(0, basahT - dt * (k === 'panas' && !malamKah() ? 0.02 : k === 'kabut' ? 0.003 : malamKah() ? 0.002 : 0.006));
+    }
+    if (basahT < 0.02 || !luar || bersalju) { if (genangan) genangan.forEach(function (m) { m.visible = false; }); return; }
+    if (!genangan) {
+      genangan = []; var geo = new THREE.CircleGeometry(1, 22); geo.rotateX(-Math.PI / 2);
+      for (i = 0; i < 26; i++) { q = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x8fb4d8, transparent: true, opacity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); q.visible = false; q.renderOrder = 2; scene.add(q); genangan.push(q); }
+    }
+    var ci = Math.floor(P.x / 9), cj = Math.floor(P.z / 9);
+    if (!genCell || genCell[0] !== ci || genCell[1] !== cj) {   // petak 9 m di sekitar pemain: letak kubangan tetap di tempat yang sama
+      genCell = [ci, cj]; var n = 0, a, b, h, x, z, r, lerengan;
+      genangan.forEach(function (m) { m.userData.pakai = false; });
+      for (a = ci - 4; a <= ci + 4 && n < genangan.length; a++) for (b = cj - 4; b <= cj + 4 && n < genangan.length; b++) {
+        h = hash2(a * 7 + 3, b * 11 + 5); if (h % 100 >= 24) continue;
+        x = (a + 0.2 + ((h >>> 8) % 60) / 100) * 9; z = (b + 0.2 + ((h >>> 14) % 60) / 100) * 9; r = 0.9 + ((h >>> 20) % 14) / 10;
+        if (sdPulau(x, z) < 14 || dalamKota(x, z)) continue;
+        lerengan = Math.abs(tinggiDi(x + 1.5, z) - tinggiDi(x - 1.5, z)) + Math.abs(tinggiDi(x, z + 1.5) - tinggiDi(x, z - 1.5)); if (lerengan > 0.7) continue;
+        g = genangan[n++]; g.userData.pakai = true; g.userData.r = r; g.userData.amb = ((h >>> 3) % 100) / 100 * 0.7; g.userData.fase = (h % 628) / 100;
+        g.position.set(x, tinggiDi(x, z) + 0.045, z);
+      }
+    }
+    genWarna.copy(scene.background).lerp(GEN_BIRU, malamKah() ? 0.25 : 0.6); var cerahKilau = (k === 'cerah' || k === 'panas') && !malamKah();
+    genangan.forEach(function (m) {
+      var u = m.userData; if (!u.pakai) { m.visible = false; return; }
+      var t = Math.max(0, Math.min(1, (basahT - u.amb) / 0.25)); if (t <= 0.01) { m.visible = false; return; }
+      m.visible = true; var sk = u.r * (0.35 + 0.65 * t) * (hujan ? 1 + Math.sin(waktu * 7 + u.fase) * 0.035 : 1); m.scale.set(sk, 1, sk);
+      m.material.color.copy(genWarna); m.material.opacity = 0.55 * t + (cerahKilau ? Math.sin(waktu * 2.2 + u.fase) * 0.06 * t : 0) + (hujan ? 0.06 : 0);
+    });
+    if (hujan && Math.random() < dt * 14) { var pm = genangan[(Math.random() * genangan.length) | 0]; if (pm && pm.visible && jarak(pm.position.x, pm.position.z, P.x, P.z) < 26) partikel(pm.position.x + (Math.random() - 0.5) * pm.scale.x, pm.position.y + 0.1, pm.position.z + (Math.random() - 0.5) * pm.scale.x, 1, 0xcfe6ff); }
   }
   function saljuTik(dt, ada) {
     if (!ada) { if (saljuObj) saljuObj.visible = false; return; }
@@ -14714,11 +14972,13 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
       hujanObj.visible = basah;
       if (basah) { var at = hujanObj.geometry.attributes.position, a = at.array, v = (cuaca.k === 'badai' ? 34 : 24) * dt, i; for (i = 0; i < a.length; i += 6) { a[i + 1] -= v; a[i + 4] -= v; if (a[i + 1] < 0) { a[i + 1] += 18; a[i + 4] += 18; } } at.needsUpdate = true; hujanObj.position.set(P.x, (P.gy || 0), P.z); }
     }
-    saljuTik(dt, bersalju); bintangTik(luar && (cuaca.k === 'cerah' || cuaca.k === 'panas') && !merahNow);
+    saljuTik(dt, bersalju); genanganTik(dt, luar, basah, bersalju); bintangTik(luar && (cuaca.k === 'cerah' || cuaca.k === 'panas') && !merahNow);
     if (luar && cuaca.k === 'badai') { petirT -= dt; if (petirT <= 0) { petirT = rnd(4, 11); petirLangit(); } }
     // redup/terang cuaca disimpan, supaya tidak tertimpa pengaturan cahaya grafik Normal ke atas
     redupCuaca = !luar ? 1 : cuaca.k === 'badai' ? 0.6 : cuaca.k === 'hujan' ? 0.8 : cuaca.k === 'kabut' ? 0.9 : cuaca.k === 'panas' && !malamKah() ? 1.18 : 1;
-    if (merahNow) matahari.color.setHex(0xff5a4a); else matahari.color.setHex(cuaca.k === 'panas' && luar ? 0xffe2b0 : 0xfff3d6);
+    if (basahT > 0.1 && !basah) { if (cuaca.k === 'cerah' || cuaca.k === 'panas') redupCuaca *= malamKah() ? 1 : 1 + 0.1 * basahT; else redupCuaca *= 1 - 0.08 * basahT; }   // tanah basah memantulkan matahari (silau) atau tampak lebih gelap saat mendung
+    if (merahNow) { matahari.color.setHex(0xe8b8c8); redupCuaca = Math.max(redupCuaca, 1.2); }   // bulan merah: cahaya bulan pucat, tanah tetap terlihat
+    else matahari.color.setHex(cuaca.k === 'panas' && luar ? 0xffe2b0 : 0xfff3d6);
     if (cuaca.k !== cuacaLama) { if (cuacaLama !== null && luar && cuaca.k !== 'cerah') toastAlam(NAMA_CUACA[cuaca.k] + (PETUNJUK_CUACA[cuaca.k] ? ' — ' + PETUNJUK_CUACA[cuaca.k] : '')); cuacaLama = cuaca.k; }
     langitTik(luar, kk);
     serbuanTik(dt);
@@ -14757,16 +15017,29 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
 
   // ----- memancing -----
   var pancing = null;
-  function airDekat() {
-    if (!P || dg || kol) return null; var q = Math.hypot(P.x - KOLAM.x, P.z - KOLAM.z) < KOLAM.r + 5 ? KOLAM : danauDekat(P.x, P.z, 4);
-    if (!q) return null; var d = Math.hypot(P.x - q.x, P.z - q.z); return d > q.r - 4 && d < q.r + 4.5 ? q : null;
+  function airDekat() {   // titik pelampung di laut: dari pantai atau sambil berenang
+    if (!P || dg || kol || P.selam || sdPulau(P.x, P.z) > 4) return null;
+    var i, a, x, z, sd, t = null, rendah = -1;
+    for (i = 0; i < 16; i++) { a = i / 16 * 6.283; x = P.x + Math.sin(a) * 5.5; z = P.z + Math.cos(a) * 5.5; sd = sdPulau(x, z); if (sd < rendah) { rendah = sd; t = { x: x, z: z, h: SL - 0.16 }; } }
+    return t;
+  }
+  function pantaiTerdekat() {   // titik di tepi pantai yang paling dekat dari pemain
+    var i, a, r, x, z, hasil = null, jauh = 1e9;
+    for (i = 0; i < 48; i++) {
+      a = i / 48 * 6.283;
+      for (r = 0; r < Math.min(jauh, 9000); r += 20) if (sdPulau(P.x + Math.sin(a) * r, P.z + Math.cos(a) * r) < 0) break;
+      if (r >= Math.min(jauh, 9000)) continue;
+      var lo = Math.max(0, r - 20), hi = r, n; for (n = 0; n < 10; n++) { var mid = (lo + hi) / 2; if (sdPulau(P.x + Math.sin(a) * mid, P.z + Math.cos(a) * mid) > 1.5) lo = mid; else hi = mid; }
+      x = P.x + Math.sin(a) * lo; z = P.z + Math.cos(a) * lo; jauh = r; hasil = { x: x, z: z };
+    }
+    return hasil;
   }
   function akhiriPancing() { if (!pancing) return; scene.remove(pancing.obj); pancing.el.remove(); pancing = null; }
   function mulaiPancing() {
     var q = airDekat(); if (!q || pancing || status !== 'MAIN') return; if (tunggang) turunNaga('');
     var dx = q.x - P.x, dz = q.z - P.z, d = Math.hypot(dx, dz) || 1, jr = Math.min(5.5, d), bx = P.x + dx / d * jr, bz = P.z + dz / d * jr, o = new THREE.Group();
     var pel = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3b30 })); pel.position.set(bx, q.h + 0.35, bz); o.add(pel);
-    var gs = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(P.x, (P.gy || 0) + 2.4, P.z), pel.position.clone()]); o.add(new THREE.Line(gs, new THREE.LineBasicMaterial({ color: 0xffffff }))); scene.add(o); P.hadap = Math.atan2(dx, dz);
+    var gs = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(P.x, Math.max(P.gy || 0, SL - 1) + 2.4, P.z), pel.position.clone()]); o.add(new THREE.Line(gs, new THREE.LineBasicMaterial({ color: 0xffffff }))); scene.add(o); P.hadap = Math.atan2(dx, dz);
     var el = dom('div', ''); el.id = 'pancing-ui'; el.style.cssText = 'position:absolute;left:50%;bottom:92px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:9;pointer-events:auto';
     var t = dom('div', ''); t.style.cssText = 'font-weight:800;color:#fff;background:rgba(0,0,0,.6);padding:3px 12px;border-radius:10px;white-space:nowrap'; el.appendChild(t);
     var b = dom('button', ''); b.id = 'btn-tarik'; b.textContent = '🎣 TARIK'; b.style.cssText = 'font-size:20px;font-weight:900;color:#fff;background:#0369a1;border:3px solid #fff;border-radius:16px;padding:10px 30px'; b.addEventListener('click', function (ev) { ev.stopPropagation(); tarik(); }); el.appendChild(b);
@@ -14774,13 +15047,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     $('lapisan').appendChild(el); pancing = { air: q, obj: o, pel: pel, el: el, teks: t, btn: b, x: P.x, z: P.z, fase: 'tunggu', t: rnd(2, 6) * (cuaca.k === 'cerah' ? 1 : 0.6), y: q.h + 0.35 }; t.textContent = 'Menunggu ikan...';
   }
   function hasilPancing() {
-    var q = pancing.air, x = Math.random();
-    if (!q.kolam && x < 0.08 && !tamu()) {
-      var bos = q.bos === 'Leviathan' ? 'Leviathan' : 'Kraken', t = pilihTipe(biomDi(P.x, P.z), P.x, P.z), o = { x: P.x + rnd(-4, 4), z: P.z + rnd(-4, 4) };
-      t = { nama: 'Anak ' + bos, warna: bos === 'Kraken' ? '#7c3aed' : '#0891b2', hp: t.hp * 5, serangan: t.serangan * 1.4, kecepatan: 3.4, ukuran: 2.1, bentuk: 'ular', serang: t.serang, bos: false, elit: true, rank: 'B' };
-      var e = lahirkan(t, o.x, o.z, false, true, null); e.keadaan = 'kejar'; e.anakLaut = true; return '‼ Yang tersangkut Anak ' + bos + '! Kalahkan untuk Mutiara Laut Dalam.';
-    }
-    var k = q.kolam ? (x < 0.08 ? 'sepatu' : x < 0.55 ? 'lele' : x < 0.87 ? 'nila' : x < 0.995 ? 'emas' : 'arwana') : (x < 0.3 ? 'lele' : x < 0.6 ? 'nila' : x < 0.85 ? 'emas' : x < 0.995 ? 'arwana' : 'tinta');
+    var x = Math.random(), k = x < 0.05 ? 'sepatu' : x < 0.33 ? 'lele' : x < 0.62 ? 'nila' : x < 0.86 ? 'emas' : x < 0.995 ? 'arwana' : 'tinta';
     tambahBahan(k, 1); sfx('koin'); simpanSemua(); return 'Dapat ' + BAHAN[k].ikon + ' ' + BAHAN[k].nama + '!';
   }
   function tarik() {
@@ -14815,13 +15082,10 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
   }
   function siarRumah(ke) { if (!mabar || !mabar.jalan) return; var o = { t: 'rmh', d: fotoRumah() }; if (ke) o.to = ke; siar(o); }
   function terimaRumah(d) { var x = d.d; if (!x || !Array.isArray(x.p) || !Array.isArray(x.t) || !Array.isArray(x.s)) return; rumahTeman[d.dari] = { b: x.b ? 1 : 0, at: Array.isArray(x.at) && x.at.length === 3 && x.at.every(isFinite) ? { x: +x.at[0], z: +x.at[1], h: +x.at[2] } : null, c: x.c | 0, x: x.x ? 1 : 0, l: (Array.isArray(x.l) ? x.l : []).filter(function (q) { return /^-?\d,-?\d$/.test(q); }).slice(0, 40), k: typeof x.k === 'string' ? x.k.slice(0, MAKS_BG * 9) : '', p: x.p.slice(0, 20).map(String), t: x.t.slice(0, 10).map(String), s: x.s.slice(0, 4) }; if (rumahTamu === d.dari) bangunRumah(); }
-  function bangunKolam(g) {
-    var w = new THREE.Group(); w.position.set(0, 0, 0); g.add(w); bangunDanau(w, KOLAM);
-    var i; for (i = 0; i < 6; i++) { var m = new THREE.Mesh(geoKotak, bahan(0x8b5a2b)); m.scale.set(2, 0.2, 0.8); m.position.set(KOLAM.x + KOLAM.r - 0.2 - i * 0.85, 0.32, KOLAM.z); m.rotation.y = Math.PI / 2; g.add(m); }
-    var pn = papanTeks('🎣 KOLAM PANCING', 5, 1, '#0c4a6e', '#e0f2fe'); pn.position.set(KOLAM.x + KOLAM.r + 2, 3, KOLAM.z - 4); pn.rotation.y = Math.PI / 4; g.add(pn);
+  function bangunDapurUmum(g) {
     var api = [[0x6b7280, 1.6, 0.3, 1.6, 0.15], [0x7c4a1e, 1.2, 0.25, 0.3, 0.42], [0x1f2937, 1.1, 0.5, 1.1, 1.15], [0xff7a1a, 0.6, 0.45, 0.6, 0.55], [0xffd23f, 0.3, 0.35, 0.3, 0.85]];
-    api.forEach(function (a) { var m2 = new THREE.Mesh(geoKotak, a[0] > 0xff0000 ? new THREE.MeshBasicMaterial({ color: a[0] }) : bahan(a[0])); m2.scale.set(a[1], a[2], a[3]); m2.position.set(KOLAM.x + KOLAM.r + 4, a[4], KOLAM.z + 4); g.add(m2); });
-    var pd = papanTeks('🍳 DAPUR UMUM', 4, 0.9, '#7c2d12', '#fde68a'); pd.position.set(KOLAM.x + KOLAM.r + 4, 2.7, KOLAM.z + 4); pd.rotation.y = Math.PI / 4; g.add(pd);
+    api.forEach(function (a) { var m2 = new THREE.Mesh(geoKotak, a[0] > 0xff0000 ? new THREE.MeshBasicMaterial({ color: a[0] }) : bahan(a[0])); m2.scale.set(a[1], a[2], a[3]); m2.position.set(DAPUR.x, a[4], DAPUR.z); g.add(m2); });
+    var pd = papanTeks('🍳 DAPUR UMUM', 4, 0.9, '#7c2d12', '#fde68a'); pd.position.set(DAPUR.x, 2.7, DAPUR.z); pd.rotation.y = Math.PI / 4; g.add(pd);
   }
   function bangunRumah() {
     if (!grpKota) return; if (grpRumah && grpRumah.parent) { grpRumah.parent.remove(grpRumah); grpRumah.traverse(function (o) { if (o.geometry && o.geometry !== geoKotak) o.geometry.dispose(); }); }
@@ -15050,7 +15314,6 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
       if (sdPulau(px, pz) < 10) return 'Harus di daratan, jauh dari pantai.';
       if (Math.abs(px) < TK + 14 && Math.abs(pz) < TK + 14) return 'Terlalu dekat kota.';
       if (pemukimanMuat(px, pz, 14)) return 'Terlalu dekat pemukiman.';
-      if (Math.hypot(px - KOLAM.x, pz - KOLAM.z) < KOLAM.r + 22) return 'Terlalu dekat kolam pancing.';
       if (danauDekat(px, pz, 14)) return 'Terlalu dekat danau.';
       var sr = infoSarang(chunkDari(px), chunkDari(pz)); if (sr && Math.hypot(px - sr.x, pz - sr.z) < sr.r + 30) return 'Terlalu dekat sarang atau goa monster.';
       if (Math.hypot(px - pn.x, pz - pn.z) < R_POHON + 30) return 'Terlalu dekat Pohon Dunia.';
@@ -15094,12 +15357,20 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     }
     gambar();
   }
+  function diPemukiman() { return !dg && !kol && ((Math.abs(P.x) < TK && Math.abs(P.z) < TK) || !!pemukimanMuat(P.x, P.z, 0)); }
+  function punyaKompor() { return !!dataRumah().kompor; }
+  function masakDiSini() { return !dg && !kol && !P.mati && (diPemukiman() || (punyaKompor() && !dalamTempur())); }
+  function beliKompor() { var d = dataRumah(); if (d.kompor || !diPemukiman() || P.koin < HARGA_KOMPOR) return false; P.koin -= HARGA_KOMPOR; d.kompor = 1; tulisRumah(d); sfx('koin'); perbaruiHud(); simpanSemua(); return true; }
   function isiDapur(UI, bisa) {
+    var boleh = bisa || masakDiSini();
     var b = buff(); if (b.id) UI.p('Sedang aktif: ' + b.ikon + ' ' + b.nama + ' (' + Math.ceil(P.masak.sisa) + ' dtk)');
     UI.h('Makanan');
     var ada = false; MASAKAN.forEach(function (m) { var n = bhn()['m_' + m.id] || 0; if (n) { ada = true; UI.baris(m.ikon + ' ' + m.nama + ' x' + n, m.efek, [['MAKAN', function () { makan(m.id); }]]); } }); if (!ada) UI.p('Belum ada makanan.');
-    UI.h(bisa ? 'Masak' : 'Resep (masak di Dapur Umum dekat kolam, atau dapur rumah)');
-    MASAKAN.forEach(function (m) { var perlu = Object.keys(m.perlu).map(function (k) { return (k === 'ikan' ? '🐟 Ikan apa saja' : BAHAN[k].ikon + ' ' + BAHAN[k].nama) + ' ' + jmlBahan(k) + '/' + m.perlu[k]; }).join(', '); UI.baris(m.ikon + ' ' + m.nama, perlu + ' • ' + m.efek, bisa ? [['MASAK', function () { masak(m.id); }, bisaMasak(m)]] : []); });
+    UI.h('Kompor portabel');
+    if (punyaKompor()) UI.p('🔥 Sudah punya: bisa masak di mana saja (di luar pertarungan).');
+    else UI.baris('🔥 Kompor portabel 🪙' + HARGA_KOMPOR.toLocaleString('id-ID'), diPemukiman() ? 'Masak di mana saja' : 'Hanya dijual di kota atau desa', [['BELI', beliKompor, diPemukiman() && P.koin >= HARGA_KOMPOR]]);
+    UI.h(boleh ? 'Masak' : punyaKompor() ? 'Resep (selesaikan pertarungan dulu untuk memasak)' : 'Resep (balik ke kota atau beli kompor untuk memasak)');
+    MASAKAN.forEach(function (m) { var perlu = Object.keys(m.perlu).map(function (k) { return (k === 'ikan' ? '🐟 Ikan apa saja' : BAHAN[k].ikon + ' ' + BAHAN[k].nama) + ' ' + jmlBahan(k) + '/' + m.perlu[k]; }).join(', '); UI.baris(m.ikon + ' ' + m.nama, perlu + ' • ' + m.efek, boleh ? [['MASAK', function () { masak(m.id); }, bisaMasak(m)]] : []); });
     UI.h('Bahan dan ikan');
     var punyaB = false; Object.keys(BAHAN).forEach(function (k) { var n = bhn()[k] || 0; if (n) { punyaB = true; UI.baris(BAHAN[k].ikon + ' ' + BAHAN[k].nama + ' x' + n, 'Harga jual ' + BAHAN[k].jual + ' per buah', [['JUAL SEMUA', function () { jualBahan(k); }]]); } }); if (!punyaB) UI.p('Kosong. Kalahkan monster atau memancing.');
   }
@@ -15133,7 +15404,8 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
       if (dd.beli) UI.baris('🏡 Rumahku', 'Pergi ke tanahmu', [['PERGI', function () { keLahan(0); }]]);
       UI.baris('🚩 ' + (dd.beli ? 'Pindahkan tanah ke sini' : 'Tandai tanah di sini'), ex || 'Tanah 20×20 m berpusat di tempatmu berdiri • 🪙' + HARGA_LAHAN + (dd.beli ? ' • isi rumah ikut pindah' : ''), [[dd.beli ? 'PINDAH' : 'TANDAI', function () { var e = tandaiTanah(); if (e) pesan = e; else { pesan = '🚩 Tanah ditandai!'; } }, !ex && P.koin >= HARGA_LAHAN]]);
       if (dataRumah().beli) isiBangunMenu(UI, dataRumah(), function (t) { pesan = t; });
-      UI.baris('🎣 Kolam pancing & dapur umum', 'Di barat daya kota', [['PERGI', function () { ke(KOLAM.x + KOLAM.r + 2, KOLAM.z); }]]);
+      UI.baris('🍳 Dapur umum', 'Di dalam kota', [['PERGI', function () { ke(DAPUR.x + 2, DAPUR.z); }]]);
+      UI.baris('🎣 Mancing di laut', 'Berdiri di pantai atau berenang, lalu tekan Memancing', [['PERGI', function () { var p = pantaiTerdekat(); if (p) ke(p.x, p.z); }]]);
       UI.baris('🎒 Bahan & Makanan', 'Makan, jual ikan, lihat resep', [['BUKA', function () { setTimeout(function () { bukaDapur(false); }, 0); }]]);
       if (mabar && mabar.jalan) { UI.h('Kunjungi teman'); var n = 0; Object.keys(mabar.pemain).forEach(function (id) { var r = rumahTeman[id]; if (r && r.b) { n++; UI.baris('🏡 Rumah ' + mabar.pemain[id].nama, r.p.length + ' perabot', [['KUNJUNGI', function () { keLahan(+id); }, !!r.at]]); } }); if (!n) UI.p('Belum ada teman yang punya rumah.'); }
     });
@@ -15147,7 +15419,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     return true;
   }
   function objekHidup() {
-    var l = rumahObj.slice(); l.push({ x: KOLAM.x + KOLAM.r + 4, z: KOLAM.z + 4, nama: 'Dapur Umum', aksi: 'dapur' });
+    var l = rumahObj.slice(); l.push({ x: DAPUR.x, z: DAPUR.z, nama: 'Dapur Umum', aksi: 'dapur' });
     if (!pancing && airDekat()) l.push({ x: P.x, z: P.z + 0.01, nama: 'Memancing', aksi: 'pancing' });
     return l;
   }
@@ -15677,5 +15949,5 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
 
   if (MODE_LARI) { modeLari(); return; }
   bangunDunia(); reset(); buatPetaMini(); requestAnimationFrame(putaran);
-  window.NikoRPG = { kabar: { data: function () { return kabarBos; }, tik: function () { kabarT = 0; kabarTik(0); }, buka: bukaKabarBos, kali: kaliCuaca, cuaca: function (k) { cuaca.k = k; } }, dgBos: function (n, t) { return BOS_BARU[dgPilihBos(n, t)].nama + ' ' + rankDari(BOS_BARU[dgPilihBos(n, t)].nama, true); }, rumah: { data: dataRumah, tulis: tulisRumah, mulai: mulaiBangun, akhir: akhiriBangun, BG: BG, beliBg: beliBg, beliPetak: beliPetak, toko: bukaTokoBg, lahan: bukaLahan, menu: bukaMenuRumah, pasang: pasangBg, bongkar: bongkarBg, geser: geserBg, ke: keRumahSendiri, area: LAHAN_AREA, cek: cekTanah, tandai: tandaiTanah, lahanXZ: LAHAN, pilih: bukaPilihBg, kode: kodeBg, urai: uraiBg, penghalang: function () { return PENGHALANG.filter(function (q) { return q.rumah; }); } }, naga: { naik: naikNaga, turun: turunNaga, sembur: semburNaga, sedang: function () { return !!tunggang; }, mulai: function () { mulai('baru'); } }, status: { buka: function () { bukaStatus(); }, tambah: tambahPoin, sisa: poinSisa }, rakitBos: rakitBos, skn: SKN, guild: masukGuild, matiMusuh: matiMusuh, P: function () { return P; }, musuh: function () { return musuh; }, wilayah: isiWilayah, pindah: function (x, z) { P.x = x; P.z = z; perbaruiDunia(); }, warga: function () { return warga.length; }, barang: { KAT: KAT, DAFTAR: DAFTAR, S: function () { return S; }, tambahTas: tambahTas, pakaiBarang: pakaiBarang, lepasBarang: lepasBarang, pakaiRamuan: pakaiRamuan, jatuhOrb: jatuhOrb, jatuhanMusuh: jatuhanMusuh, pilihJatuhan: pilihJatuhan, bukaTas: bukaTas, bukaToko: bukaToko, dapatKoin: dapatKoin, simpan: simpanProgres, jmlRamuan: jmlRamuan }, keadaan: function () { return { tahap: tahap, chunk: Object.keys(chunks).length, biom: biomDi(P.x, P.z), status: status, hp: P.hp, lv: P.lv, kill: kill, skor: skor, x: P.x, z: P.z, y: P.y, musuh: musuh.length, bos: bosMuncul, misi: misiMulai, orb: orbs.length }; }, uji: { jelajah: { langkah: function (p, kec, dt) { langkahJelajah(p, kec, dt); }, pulauDi: pulauDi, BOS: BOS_BARU, sd: sdPulau, waktu: function (t) { waktu = t; } }, kamera: function () { return kamera; }, tempatBos: tempatBos, sdPulau: sdPulau, pulauSel: pulauSel, kePantai: kePantai, voxFenrir: function () { return voxFenrir(); }, lahirkan: lahirkan, tipeBos: tipeBos, bosBaru: function () { return BOS_BARU; }, tipeSamar: tipeSamar, seranganSamar: seranganSamar, terluka: terluka, kolam: KOLAM_UJI, tipeBos: tipeBos, MINI_T: MINI_T, pilihAksi: pilihAksi, BOS_BARU: BOS_BARU, semuaPem: semuaPemukiman, warga: function () { return warga; }, setJam: function (j) { jam = j; }, status: function () { return status; }, bangkit: function () { bangkitDariKuburan(); }, pulangCd: function (v) { pulangCd = v; }, petaTitik: function () { return petaTitik; }, dg: function () { return dg; }, masukDg: masukDungeon, keluarDg: keluarDungeon, tierDungeon: tierDungeon, mabar: function () { return mabar; }, siar: siar, jmlPemain: jmlPemain, JUMLAH: JUMLAH, jurusBos: jurusBos, JR: JR, JURUS: JURUS, keahlian: keahlian, lahirkan: lahirkan, tinggiDi: tinggiDi, infoSarang: infoSarang, roster: roster, biomChunk: biomChunk, chunks: function () { return chunks; }, TIPE: TIPE, jenis: jenis, dalamKota: dalamKota, warga: function () { return warga; }, kota: function () { return kota; }, biomDi: biomDi, setTahap: function (n) { tahap = n; }, bosTahap: bosTahap, peluru: function () { return peluru; }, tahapBerikut: tahapBerikut, musuh: function () { return musuh; }, P: function () { return P; }, kamera: kamera, lukai: lukai, muncul: munculMusuh, dapatXp: dapatXp, anak: function () { return anak; }, partikel: function () { return partikelAktif.length; }, peta: function () { return petaAktif; }, senjata: function () { return senjataAktif; }, mode: function () { return modeAktif; }, harian: infoHarian } };
+  window.NikoRPG = { kabar: { data: function () { return kabarBos; }, tik: function () { kabarT = 0; kabarTik(0); }, buka: bukaKabarBos, kali: kaliCuaca, cuaca: function (k) { cuaca.k = k; }, basah: function (v) { if (v !== undefined) { basahT = v; genCell = null; } return basahT; }, genangan: function () { var v = genangan ? genangan.filter(function (m) { return m.visible; }) : []; return v.length ? { n: v.length, p: v.map(function (m) { return [m.position.x, m.position.z, m.scale.x]; }) } : 0; }, tikCuaca: function (dt) { cuacaTik(dt); } }, dgBos: function (n, t) { return BOS_BARU[dgPilihBos(n, t)].nama + ' ' + rankDari(BOS_BARU[dgPilihBos(n, t)].nama, true); }, rumah: { data: dataRumah, tulis: tulisRumah, mulai: mulaiBangun, akhir: akhiriBangun, BG: BG, beliBg: beliBg, beliPetak: beliPetak, toko: bukaTokoBg, lahan: bukaLahan, menu: bukaMenuRumah, pasang: pasangBg, bongkar: bongkarBg, geser: geserBg, ke: keRumahSendiri, area: LAHAN_AREA, cek: cekTanah, tandai: tandaiTanah, lahanXZ: LAHAN, pilih: bukaPilihBg, kode: kodeBg, urai: uraiBg, penghalang: function () { return PENGHALANG.filter(function (q) { return q.rumah; }); } }, naga: { naik: naikNaga, turun: turunNaga, sembur: semburNaga, sedang: function () { return !!tunggang; }, mulai: function () { mulai('baru'); } }, status: { buka: function () { bukaStatus(); }, tambah: tambahPoin, sisa: poinSisa }, rakitBos: rakitBos, skn: SKN, guild: masukGuild, matiMusuh: matiMusuh, P: function () { return P; }, musuh: function () { return musuh; }, wilayah: isiWilayah, pindah: function (x, z) { P.x = x; P.z = z; perbaruiDunia(); }, warga: function () { return warga.length; }, barang: { KAT: KAT, DAFTAR: DAFTAR, S: function () { return S; }, tambahTas: tambahTas, pakaiBarang: pakaiBarang, lepasBarang: lepasBarang, pakaiRamuan: pakaiRamuan, jatuhOrb: jatuhOrb, jatuhanMusuh: jatuhanMusuh, pilihJatuhan: pilihJatuhan, bukaTas: bukaTas, bukaToko: bukaToko, dapatKoin: dapatKoin, simpan: simpanProgres, jmlRamuan: jmlRamuan }, keadaan: function () { return { tahap: tahap, chunk: Object.keys(chunks).length, biom: biomDi(P.x, P.z), status: status, hp: P.hp, lv: P.lv, kill: kill, skor: skor, x: P.x, z: P.z, y: P.y, musuh: musuh.length, bos: bosMuncul, misi: misiMulai, orb: orbs.length }; }, uji: { jelajah: { langkah: function (p, kec, dt) { langkahJelajah(p, kec, dt); }, pulauDi: pulauDi, BOS: BOS_BARU, sd: sdPulau, waktu: function (t) { waktu = t; } }, kamera: function () { return kamera; }, tempatBos: tempatBos, sdPulau: sdPulau, pulauSel: pulauSel, kePantai: kePantai, voxFenrir: function () { return voxFenrir(); }, lahirkan: lahirkan, tipeBos: tipeBos, bosBaru: function () { return BOS_BARU; }, tipeSamar: tipeSamar, seranganSamar: seranganSamar, terluka: terluka, kolam: KOLAM_UJI, tipeBos: tipeBos, MINI_T: MINI_T, pilihAksi: pilihAksi, BOS_BARU: BOS_BARU, semuaPem: semuaPemukiman, warga: function () { return warga; }, setJam: function (j) { jam = j; }, status: function () { return status; }, bangkit: function () { bangkitDariKuburan(); }, pulangCd: function (v) { pulangCd = v; }, petaTitik: function () { return petaTitik; }, dg: function () { return dg; }, masukDg: masukDungeon, keluarDg: keluarDungeon, tierDungeon: tierDungeon, mabar: function () { return mabar; }, siar: siar, jmlPemain: jmlPemain, JUMLAH: JUMLAH, jurusBos: jurusBos, JR: JR, JURUS: JURUS, keahlian: keahlian, lahirkan: lahirkan, tinggiDi: tinggiDi, infoSarang: infoSarang, roster: roster, biomChunk: biomChunk, chunks: function () { return chunks; }, TIPE: TIPE, jenis: jenis, dalamKota: dalamKota, warga: function () { return warga; }, kota: function () { return kota; }, biomDi: biomDi, setTahap: function (n) { tahap = n; }, bosTahap: bosTahap, peluru: function () { return peluru; }, tahapBerikut: tahapBerikut, musuh: function () { return musuh; }, P: function () { return P; }, kamera: kamera, lukai: lukai, muncul: munculMusuh, dapatXp: dapatXp, anak: function () { return anak; }, partikel: function () { return partikelAktif.length; }, peta: function () { return petaAktif; }, senjata: function () { return senjataAktif; }, mode: function () { return modeAktif; }, harian: infoHarian } };
 })();
