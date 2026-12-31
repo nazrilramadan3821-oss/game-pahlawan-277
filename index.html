@@ -110,5 +110,16 @@ html,body{width:100%;height:100%;background:#0b0f19;overflow:hidden;font-family:
   document.body.appendChild(k);
 })();
 </script>
+<script>
+// Versi web di Android: ketukan pertama memutar layar ke posisi miring.
+(function(){
+  if(!/\.github\.io$/.test(location.hostname)||!/Android/.test(navigator.userAgent))return;
+  addEventListener('click',function(){
+    var d=document.documentElement,kunci=function(){try{screen.orientation.lock('landscape').catch(function(){})}catch(e){}};
+    if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().then(kunci,kunci);else kunci();
+  },true);
+  addEventListener('touchend',function(){if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().then(function(){try{screen.orientation.lock('landscape').catch(function(){})}catch(e){}},function(){})},true);
+})();
+</script>
 </body>
 </html>
