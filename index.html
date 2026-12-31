@@ -92,5 +92,23 @@ html,body{width:100%;height:100%;background:#0b0f19;overflow:hidden;font-family:
 <script src="naga-ss.js"></script>
 <script src="ui-epicrest.js"></script>
 <script src="niko-rpg.js"></script>
+<script>
+// Khusus versi web: ajakan memasang ke layar utama.
+(function(){
+  if(!/\.github\.io$/.test(location.hostname))return;
+  if(navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)return;
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent),tawar=null;
+  var k=document.createElement('div');k.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(6,8,20,.85);display:flex;align-items:center;justify-content:center;padding:16px';
+  k.innerHTML='<div style="max-width:320px;text-align:center;color:#fff;font:15px system-ui;line-height:1.5"><b style="font-size:18px">Pasang EPICREST</b><p style="margin:8px 0"></p><button id="pasang-ya" style="border:0;border-radius:12px;padding:11px 26px;background:#2563eb;color:#fff;font:600 16px system-ui;touch-action:manipulation">⬇ Instal</button><br><button id="pasang-nanti" style="border:0;background:none;color:#9fb0d8;margin-top:8px;padding:6px;touch-action:manipulation">Main di browser saja</button></div>';
+  var p=k.querySelector('p'),ya=k.querySelector('#pasang-ya');
+  if(ios){p.textContent='Buka di Safari, ketuk tombol Bagikan, lalu "Tambahkan ke Layar Utama".';ya.style.display='none'}
+  else p.textContent='Ketuk Instal supaya game tampil layar penuh seperti aplikasi.';
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();tawar=e});
+  ya.onclick=function(){if(tawar){tawar.prompt();tawar=null}else p.textContent='Buka menu ⋮ di Chrome, lalu "Tambahkan ke layar utama" → Instal.'};
+  k.querySelector('#pasang-nanti').onclick=function(){k.remove()};
+  addEventListener('appinstalled',function(){k.remove()});
+  document.body.appendChild(k);
+})();
+</script>
 </body>
 </html>
