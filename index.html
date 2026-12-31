@@ -2,10 +2,10 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>EPICREST</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="ikon.png">
+<link rel="apple-touch-icon" href="ikon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -119,6 +119,21 @@ html,body{width:100%;height:100%;background:#0b0f19;overflow:hidden;font-family:
     if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().then(kunci,kunci);else kunci();
   },true);
   addEventListener('touchend',function(){if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().then(function(){try{screen.orientation.lock('landscape').catch(function(){})}catch(e){}},function(){})},true);
+})();
+</script>
+<script>
+// Versi web: simpanan offline, layar tetap menyala, tanpa zoom, dan petunjuk putar HP.
+(function(){
+  if(!/\.github\.io$/.test(location.hostname))return;
+  if(navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(function(){});
+  var kunci=null;function jaga(){if(navigator.wakeLock&&!document.hidden&&(!kunci||kunci.released))navigator.wakeLock.request('screen').then(function(k){kunci=k},function(){})}
+  addEventListener('pointerup',jaga,true);document.addEventListener('visibilitychange',jaga);
+  ['gesturestart','dblclick','contextmenu'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
+  var k=document.createElement('div');k.textContent='🔄 Putar HP ke posisi miring';
+  k.style.cssText='position:fixed;inset:0;z-index:999998;background:#0b0f19;color:#fff;display:none;align-items:center;justify-content:center;text-align:center;font:600 18px system-ui;padding:24px';
+  document.body.appendChild(k);
+  var tegak=matchMedia('(orientation: portrait)');function cek(){k.style.display=tegak.matches?'flex':'none'}
+  addEventListener('resize',cek);cek();
 })();
 </script>
 </body>
