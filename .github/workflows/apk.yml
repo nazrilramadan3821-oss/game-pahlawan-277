@@ -1,0 +1,47 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: apk
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: game }
+      # Proyek APK yang sudah terpasang di HP (paket dan kunci sama, supaya bisa ditimpa)
+      - uses: actions/checkout@v4
+        with: { repository: nazrilramadan3821-oss/niko-game-2a575cc21e, path: apk }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Rakit game terbaru
+        run: |
+          python3 - <<'PY'
+          g = 'game/'
+          html = open(g + 'index.html', encoding='utf-8').read()
+          for n in ['game-config.js', 'naga-ss.js', 'ui-epicrest.js', 'niko-rpg.js']:
+              tag = '<script src="%s"></script>' % n
+              assert tag in html, 'susunan index.html berubah: ' + n
+              js = open(g + n, encoding='utf-8').read().replace('</script', '<\\/script')
+              html = html.replace(tag, '<script>' + js + '</script>')
+          open('apk/app/src/main/assets/game.html', 'w', encoding='utf-8').write(html)
+          PY
+          cp -r game/suara apk/app/src/main/assets/
+          test -f apk/app/kunci.jks
+          sed -i "s/versionCode [0-9]*/versionCode $(( $(date +%s) / 60 ))/" apk/app/build.gradle
+      - name: Build APK
+        working-directory: apk
+        run: gradle assembleDebug --stacktrace
+      - name: Terbitkan di Releases
+        working-directory: game
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp ../apk/app/build/outputs/apk/debug/app-debug.apk ../EPICREST.apk
+          gh release view apk >/dev/null 2>&1 || gh release create apk --title "EPICREST APK" --notes "Unduh EPICREST.apk di bawah."
+          gh release upload apk ../EPICREST.apk --clobber
