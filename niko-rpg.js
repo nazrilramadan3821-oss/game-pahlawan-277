@@ -9349,13 +9349,20 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     var p1 = ease(0, 0.4, u), p2 = ease(0.4, 0.72, u), a = {};
     function K(l, wv, sv) { return l + (wv - l) * p1 + (sv - wv) * p2; }
     var maju = c % 2 ? 1 : -1;   // kaki depan berganti tiap kombo
-    if (jn === 'tombak' || jn === 'staf') {
+    if ((jn === 'tombak' || jn === 'staf') && c === 2) {   // kombo 2: sapuan mendatar
+      a.rkx = K(L.rkx, -1.4, -1.4); a.rkz = K(0, 1.0, -0.8); a.by = K(0, -1.0, 1.0); a.sx = K(0, 1.6, 1.7); a.bx = K(L.bx, 0, 0.15); a.kk = K(L.kk, -0.3, 0.4); a.kn = K(L.kn, 0.3, -0.4);
+    } else if (jn === 'tombak' || jn === 'staf') {
       a.rkx = K(L.rkx, 0.5, -1.4); a.sx = K(0, -0.2, 1.75); a.sy = K(0, 0.25, -0.55); a.bx = K(L.bx, -0.12, 0.3); a.lkx = K(L.lkx, 0.4, -0.5);
       a.kk = K(L.kk, 0.35 * maju, -0.55 * maju); a.kn = K(L.kn, -0.35 * maju, 0.5 * maju);
       if (c === 3) { a.by = K(0, 0.9, -1.1); a.rkz = K(0, 0.4, -0.2); }
-    } else if (jn === 'palu') {
-      a.rkx = K(L.rkx, -3.0, 0.45); a.bx = K(L.bx, -0.35, 0.6); a.kk = K(L.kk, 0.3, -0.5); a.kn = K(L.kn, -0.3, 0.4);
-      if (c === 3) a.by = K(0, 0.5, -0.4);
+    } else if (jn === 'palu' && c !== 3) {   // palu, kombo 1 dan 2: ayunan mendatar, kanan ke kiri lalu balik
+      var h = c === 2 ? -1 : 1;
+      a.rkx = K(L.rkx, -1.5, -1.45); a.rkz = K(0, 1.15 * h, -0.85 * h); a.by = K(0, -1.1 * h, 1.2 * h); a.bx = K(L.bx, 0, 0.12); a.sx = K(0, 1.5, 1.6);
+      a.kk = K(L.kk, 0.3 * h, -0.4 * h); a.kn = K(L.kn, -0.3 * h, 0.4 * h);
+    } else if (jn === 'palu') {   // palu, kombo 3: hantaman tegak dari atas
+      a.rkx = K(L.rkx, -3.0, 0.45); a.bx = K(L.bx, -0.35, 0.65); a.kk = K(L.kk, 0.3, -0.5); a.kn = K(L.kn, -0.3, 0.4);
+    } else if ((jn === 'tongkat' || jn === 'buku') && c === 3) {   // kombo 3: diangkat tinggi lalu dihempaskan
+      a.rkx = K(L.rkx, -3.0, -1.2); a.lkx = K(L.lkx, -3.0, -1.2); a.bx = K(L.bx, -0.25, 0.25); a.kk = K(L.kk, -0.2, -0.2); a.kn = K(L.kn, 0.2, 0.2);
     } else if (jn === 'busur' || jn === 'tongkat' || jn === 'buku') {
       a.rkx = K(L.rkx, -1.45, -1.5); a.lkx = K(L.lkx, -1.45, -0.8); a.lkz = K(0, -0.2, -0.6); a.by = K(0, 0.5, 0.45); a.bx = K(L.bx, 0, -0.08); a.kk = K(L.kk, -0.2, -0.2); a.kn = K(L.kn, 0.2, 0.2);
     } else if (c === 3) {   // pedang, kombo 3: tebasan dari atas
@@ -10255,7 +10262,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
   }
   // ---------- efek jurus tambahan ----------
   function pedangTari(x, z, umur) {
-    var g = new THREE.Group(), i, ikutP = Math.hypot(P.x - x, P.z - z) < 0.5;
+    var g = new THREE.Group(), i, ikutP = !fxPelaku && Math.hypot(P.x - x, P.z - z) < 0.5;
     for (i = 0; i < 8; i++) { var sd = i / 8 * 6.283, q = new THREE.Group(); balok(q, 0xdbeafe, 0.16, 1.9, 0.07, 0, 0.95, 0, 0.95); balok(q, 0x6ea8ff, 0.34, 2.1, 0.04, 0, 0.95, 0, 0.35); balok(q, 0xffd166, 0.6, 0.14, 0.14, 0, 0, 0, 0.95); balok(q, 0x8b5e34, 0.12, 0.45, 0.12, 0, -0.28, 0, 0.95); q.position.set(Math.cos(sd) * 4, 0.6, Math.sin(sd) * 4); q.rotation.y = -sd; q.rotation.z = 0.35; g.add(q); }
     g.position.set(x, tinggiDi(x, z), z);
     fx(g, umur, function (pr, dt) { if (ikutP) g.position.set(P.x, tinggiDi(P.x, P.z) + P.y, P.z); g.rotation.y += dt * 7; g.scale.setScalar(ease(0, 0.1, pr) * 0.9 + 0.1); pudarFx(g, muncul(pr)); });
@@ -10594,7 +10601,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
   function pedangLangit(x, z, wr) {
     var g = new THREE.Group(), y0 = tinggiDi(x, z);
     balok(g, wr, 0.9, 6, 0.22, 0, 3.6, 0, 0.9); balok(g, 0xfff3b0, 0.35, 6, 0.26, 0, 3.6, 0, 0.95); balok(g, wr, 0.55, 0.55, 0.2, 0, 0.5, 0, 0.9).rotation.z = Math.PI / 4; balok(g, 0xffd166, 2.6, 0.4, 0.45, 0, 6.8, 0, 1); balok(g, 0x7a2a12, 0.32, 1.4, 0.32, 0, 7.7, 0, 1); balok(g, 0xffd166, 0.5, 0.5, 0.5, 0, 8.6, 0, 1);
-    g.position.set(x, y0 + 14, z); g.rotation.y = P.hadap;
+    g.position.set(x, y0 + 14, z); g.rotation.y = (fxPelaku || P).hadap;
     fx(g, 1.0, function (pr) { g.position.y = y0 + 14 * (1 - ease(0, 0.18, pr)) - 0.5; pudarFx(g, Math.min(1, (1 - pr) / 0.4)); });
   }
   // Celestial Judgment: pedang surgawi raksasa
@@ -10673,8 +10680,9 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
   function beliung(umur, wr) {
     var g = new THREE.Group(), l = [], i;
     for (i = 0; i < 7; i++) { var c = new THREE.Mesh(new THREE.TorusGeometry(1.4 + i * 0.45, 0.07 + i * 0.012, 5, 28, Math.PI * 1.5), bahanFx(i % 2 ? wr : 0xffffff, 0.75)); c.rotation.x = Math.PI / 2; c.position.y = 0.25 + i * 0.45; g.add(c); l.push(c); }
-    g.position.set(P.x, tinggiDi(P.x, P.z), P.z);
-    fx(g, umur, function (pr, dt) { g.position.set(P.x, tinggiDi(P.x, P.z), P.z); l.forEach(function (c, n) { c.rotation.z += dt * (14 - n); }); g.scale.setScalar(0.5 + 0.6 * ease(0, 0.3, pr)); pudarFx(g, muncul(pr)); });
+    var A = fxPelaku || P;
+    g.position.set(A.x, tinggiDi(A.x, A.z), A.z);
+    fx(g, umur, function (pr, dt) { g.position.set(A.x, tinggiDi(A.x, A.z), A.z); l.forEach(function (c, n) { c.rotation.z += dt * (14 - n); }); g.scale.setScalar(0.5 + 0.6 * ease(0, 0.3, pr)); pudarFx(g, muncul(pr)); });
   }
   // sayap cahaya di punggung pemain
   function sayapCahaya(umur) {
@@ -11404,7 +11412,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     var satu = sudutKini() === 1 && !fk && !P.mati;
     if (satu) {   // orang ke-1: kamera di kepala, tanpa jeda supaya tidak pusing
       camera.position.set(P.x - Math.sin(kamera.yaw) * 0.25, fky + 2.05, P.z - Math.cos(kamera.yaw) * 0.25);
-      if (!(P.ayun > 0) && !tunggang && Math.hypot(masuk.x, masuk.y) < 0.1) P.hadap = kamera.yaw + Math.PI;
+      if (!(P.ayun > 0) && !tunggang && Math.hypot(masuk.x, masuk.y) < 0.1) P.hadap = kamera.yaw;
     } else {
     camera.position.x += (cx - camera.position.x) * Math.min(1, dt * 10); camera.position.y += (Math.max(tinggiDi(cx, cz) + 0.8, cy) - camera.position.y) * Math.min(1, dt * 10); camera.position.z += (cz - camera.position.z) * Math.min(1, dt * 10);
     }
@@ -13514,13 +13522,28 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     r.bar = dom('div', 'bar-musuh'); r.bar.innerHTML = '<span class="nama"></span><div class="isi"><div></div></div>'; r.bar.firstChild.textContent = labelPemain(r); r.bar.style.display = 'none'; $('lapisan').appendChild(r.bar);
   }
   function avatarLepas(r) { hewanJauhLepas(r); (r.kawan || []).forEach(hewanJauhLepas); r.kawan = null; if (r.m) { scene.remove(r.m.akar); r.m = null; } if (r.bar) { r.bar.remove(); r.bar = null; } }
+  function gerakJauh(r, dt) {   // ayunan dan jurus pemain lain, memakai pose yang sama dengan karakter sendiri
+    var M = r.m;
+    if (r.pose_) { r.pose_ = 0; M.badan.rotation.x = M.badan.rotation.y = 0; M.lk.rotation.z = M.rk.rotation.z = 0; if (M.sj) M.sj.rotation.x = M.sjRX === undefined ? 1.25 : M.sjRX; }
+    if (!(r.ayun > 0)) return;
+    r.ayun -= dt; r.pose_ = 1;
+    var u = Math.max(0, Math.min(1, 1 - r.ayun / r.ayunDur)), L = { rkx: M.rk.rotation.x, lkx: M.lk.rotation.x, bx: 0, kk: M.kk.rotation.x, kn: M.kn.rotation.x, sl: -0.2, sr: -0.2 }, A = null;
+    try {
+      if (Array.isArray(r.aj)) { var lama = P.sk; P.sk = { k: String(r.aj[0]), i: r.aj[1] | 0 }; try { A = poseJurusKar(u * r.ayunDur); } finally { P.sk = lama; } }
+      else if (r.aj) A = poseSkill(u);
+      else A = poseSerang(u, r.s, r.ac || 1, L);
+    } catch (e) { A = null; }
+    if (!A) { M.rk.rotation.x = -1.7 + u * 2.4; return; }
+    [['rkx', M.rk, 'x'], ['rkz', M.rk, 'z'], ['lkx', M.lk, 'x'], ['lkz', M.lk, 'z'], ['bx', M.badan, 'x'], ['by', M.badan, 'y'], ['kk', M.kk, 'x'], ['kn', M.kn, 'x']].forEach(function (q) { if (A[q[0]] !== undefined) q[1].rotation[q[2]] = A[q[0]]; });
+    if (M.sj && A.sx !== undefined) M.sj.rotation.x = (M.sjRX === undefined ? 1.25 : M.sjRX) + (M.sjIkut ? 0 : A.sx);
+  }
   function avatarUpdate(r, dt) {
     if (!r.m) return; var k = Math.min(1, dt * 12), ox = r.x, oz = r.z, M = r.m;
     if (Math.hypot(r.tx - r.x, r.tz - r.z) > 80) { r.x = r.tx; r.z = r.tz; } r.x += (r.tx - r.x) * k; r.z += (r.tz - r.z) * k; r.y = r.ty; r.gy = tinggiDi(r.x, r.z);
     var v = Math.hypot(r.x - ox, r.z - oz) / Math.max(dt, 0.001), sel = ((r.th - r.hadap + Math.PI * 3) % (Math.PI * 2)) - Math.PI; r.hadap += sel * Math.min(1, dt * 14);
     r.fase += dt * (v > 0.5 ? 9 : 0); var ay = v > 0.5 ? Math.sin(r.fase) * 0.8 : 0; M.kk.rotation.x = ay; M.kn.rotation.x = -ay; M.lk.rotation.x = -ay; M.rk.rotation.x = ay;
     if (M.sikuL) { M.lututL.rotation.x = Math.max(0, -ay) + 0.05; M.lututR.rotation.x = Math.max(0, ay) + 0.05; M.sikuL.rotation.x = M.sikuR.rotation.x = -0.25 - Math.abs(ay) * 0.4; }
-    if (r.ayun > 0) { r.ayun -= dt; M.rk.rotation.x = -1.7 + (1 - r.ayun / 0.35) * 2.4; }
+    gerakJauh(r, dt);
     emoteAvatar(r, dt, v > 0.5 || r.ayun > 0); M.akar.position.set(r.x, r.gy + r.y, r.z); M.akar.rotation.y = r.hadap + Math.PI; M.akar.rotation.x = r.mati ? 1.4 : 0;
     var naikT = hewanJauh(r, dt); kawanJauh(r, dt); naikT = boncengJauh(r) || naikT;
     var pp = proyeksi(new THREE.Vector3(r.x, r.gy + r.y + naikT + 3.2, r.z)), jr = jarak(r.x, r.z, P.x, P.z);
@@ -13735,12 +13758,12 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
       case 'pos':
         r = mabar.pemain[d.dari]; if (!r || !mabar.jalan) return;
         if (!r.m) { avatarBuat(r, d.s, d.k); r.x = r.tx = +d.x || 0; r.z = r.tz = +d.z || 0; if (tuan() && !kol) { mabar.pusatPaksa = r; for (var i = 0; i < JUMLAH && musuh.length < 80; i++) munculMusuh(false); mabar.pusatPaksa = null; } }
-        r.tx = +d.x || 0; r.tz = +d.z || 0; r.ty = +d.y || 0; r.th = +d.h || 0; r.hp = +d.hp || 0; r.mati = d.m ? 1 : 0; r.pe = d.pe && d.pe.length >= 5 ? d.pe : 0; r.hw = d.hw && d.hw.length >= 5 && Object.prototype.hasOwnProperty.call(NAGA_TG, d.hw[0]) ? d.hw : 0; r.hx = Array.isArray(d.hx) ? d.hx.slice(0, 2).filter(function (w) { return Array.isArray(w) && w.length >= 7 && Object.prototype.hasOwnProperty.call(NAGA_TG, w[0]); }).map(function (w) { return [w[0], w[1], w[2], w[3], 0, w[5], w[6]]; }) : []; r.id = d.dari; r.bc = d.bc | 0; r.em = Array.isArray(d.em) ? d.em : 0; r.jalan = true; return;
+        if (SENJATA[d.s]) r.s = d.s; r.tx = +d.x || 0; r.tz = +d.z || 0; r.ty = +d.y || 0; r.th = +d.h || 0; r.hp = +d.hp || 0; r.mati = d.m ? 1 : 0; r.pe = d.pe && d.pe.length >= 5 ? d.pe : 0; r.hw = d.hw && d.hw.length >= 5 && Object.prototype.hasOwnProperty.call(NAGA_TG, d.hw[0]) ? d.hw : 0; r.hx = Array.isArray(d.hx) ? d.hx.slice(0, 2).filter(function (w) { return Array.isArray(w) && w.length >= 7 && Object.prototype.hasOwnProperty.call(NAGA_TG, w[0]); }).map(function (w) { return [w[0], w[1], w[2], w[3], 0, w[5], w[6]]; }) : []; r.id = d.dari; r.bc = d.bc | 0; r.em = Array.isArray(d.em) ? d.em : 0; r.jalan = true; return;
       case 'ajak': emoteBalas(d); return;
       case 'rtc': suaraPesan(d); return;
       case 'tkr': tkrPesan(d); return;
-      case 'aks': r = mabar.pemain[d.dari]; if (r) r.ayun = 0.35; return;
-      case 'fx': if (mabar.jalan && mabar.pemain[d.dari] && status === 'MAIN') fxMain(d.l); return;
+      case 'aks': r = mabar.pemain[d.dari]; if (r) { r.ayunDur = Math.max(0.2, Math.min(3, +d.d || 0.35)); r.ayun = r.ayunDur; r.ac = d.c | 0; r.aj = d.j; } return;
+      case 'fx': if (mabar.jalan && mabar.pemain[d.dari] && status === 'MAIN') fxMain(d.l, mabar.pemain[d.dari]); return;
       case 'chat': r = mabar.pemain[d.dari]; if (r && typeof d.s === 'string') { var cs = d.s.replace(/[\u0000-\u001f<>]/g, '').slice(0, 80); if (cs) { tambahChat(r.nama, cs, false); if (r.m) angkaDamage(r.x, 4.4, r.z, cs.slice(0, 24), 'kritis'); } } return;
       case 'emo': r = mabar.pemain[d.dari]; if (r && r.m && EMOTE.indexOf(d.e) >= 0) angkaDamage(r.x, 3.8, r.z, d.e, 'kritis'); return;
       // --- khusus tuan rumah ---
@@ -13794,7 +13817,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     var k, info = $('mabar-info');
     partyTik(dt);
     mabar.tKirim += dt; if (mabar.tKirim >= (mabar.dunia ? 0.12 + Object.keys(mabar.pemain).length * 0.003 : 0.08)) { mabar.tKirim = 0; siar({ t: 'pos', x: r1(P.x), z: r1(P.z), y: r2(P.y), h: r2(P.hadap), s: senjataAktif, k: karAktif, hp: Math.round(Math.max(0, P.hp) / P.hpMax * 100), m: P.mati ? 1 : 0, bc: P.bonceng || 0, em: P.emote ? [P.emote.id, P.emote.n, P.emote.pas ? 1 : 0] : 0, hw: kirimHewan(), hx: kirimKawan(), pe: kol && kol.pet ? [r1(kol.pet.x), r1(kol.pet.z), r2(kol.pet.hadap), Math.round(kol.pet.hp), kol.pet.j] : 0 }); }
-    if (P.ayun > (mabar.ayunLama || 0) + 0.05) siar({ t: 'aks' }); mabar.ayunLama = P.ayun;
+    if (P.ayun > (mabar.ayunLama || 0) + 0.05) siar({ t: 'aks', c: P.combo || 1, d: r2(P.ayunDur || 0.35), j: P.ayunJenis === 'serang' ? 0 : P.ayunJenis === 'k' && P.sk ? [P.sk.k, P.sk.i] : 1 }); mabar.ayunLama = P.ayun;
     for (k in mabar.pemain) { var rp = mabar.pemain[k]; avatarUpdate(rp, dt); if (mabar.dunia && rp.m) rp.m.akar.visible = jarak(P.x, P.z, rp.x, rp.z) < 80; }
     suaraTik(dt);
     if (mabar.host && !kol) {
@@ -14113,6 +14136,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
   // ---------- efek jurus terlihat oleh pemain lain: tiap bentuk efek dan peluru dikirim apa adanya ----------
   var fxAntre = [], fxDalam = 0, FX = {};
   function fxKemas(v) { return typeof v === 'number' ? r2(v) : v && v.isVector3 ? [r2(v.x), r2(v.y), r2(v.z)] : v; }
+  var fxPelaku = null;   // pemain lain yang efeknya sedang diputar ulang di sini
   function rekam(nama, fn) {
     FX[nama] = fn;
     return function () {
@@ -14132,8 +14156,9 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     });
     while (fxAntre.length) siar({ t: 'fx', l: fxAntre.splice(0, 40) });
   }, 100);
-  function fxMain(l) {
+  function fxMain(l, pelaku) {
     if (!Array.isArray(l)) return;
+    fxPelaku = pelaku || null;
     l.slice(0, 40).forEach(function (a) {
       if (!Array.isArray(a)) return; var n = a[0], v = a.slice(1, 9).map(function (x, i) {
         if (Array.isArray(x)) return new THREE.Vector3(+x[0] || 0, +x[1] || 0, +x[2] || 0);
@@ -14148,6 +14173,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
         FX[n].apply(null, v);
       } catch (e) { }
     });
+    fxPelaku = null;
   }
 
   // ---------- emote: pose dari demo "Emote 3D" pemilik game, dipasang ke sendi karakter ----------
