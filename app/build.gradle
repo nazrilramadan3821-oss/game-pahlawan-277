@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    // Kunci tanda tangan TIDAK disimpan di repo; diambil dari GitHub Secrets.
+    def berkasKunci = rootProject.file('kunci/epicrest.keystore')
+    def adaKunci = berkasKunci.exists() && System.getenv('KEYSTORE_PASSWORD')
+    signingConfigs {
+        tetap {
+            if (adaKunci) {
+                storeFile berkasKunci
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias 'epicrest'
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    namespace 'niko.game'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.nazril.epicrest'
+        minSdk 26
+        targetSdk 34
+        versionCode 143
+        versionName '2.42'
+    }
+
+    buildTypes {
+        if (adaKunci) {
+            debug { signingConfig signingConfigs.tetap }
+            release { signingConfig signingConfigs.tetap }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.8.0'
+}
